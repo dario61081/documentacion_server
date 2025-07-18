@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}{{ evento.titulo }} - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ evento.titulo }}</h1>
+    <div>
+        <a href="{{ url_for('agenda.editar', id=evento.id) }}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+        <a href="{{ url_for('agenda.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Información del Evento</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Título:</strong> {{ evento.titulo }}</p>
+                        <p><strong>Proyecto:</strong> 
+                            <a href="{{ url_for('proyecto.detalle', id=evento.proyecto.id) }}">
+                                {{ evento.proyecto.nombre }}
+                            </a>
+                        </p>
+                        <p><strong>Empresa:</strong> {{ evento.proyecto.empresa.nombre }}</p>
+                        <p><strong>Tipo:</strong> 
+                            <span class="badge bg-{{ 'primary' if evento.tipo == 'reunion' else 'success' if evento.tipo == 'hito' else 'warning' if evento.tipo == 'entrega' else 'info' }}">
+                                {{ evento.tipo.title() }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Estado:</strong> 
+                            <span class="badge bg-{{ 'success' if evento.estado == 'completado' else 'primary' if evento.estado == 'en_curso' else 'warning' if evento.estado == 'programado' else 'secondary' }}">
+                                {{ evento.estado.replace('_', ' ').title() }}
+                            </span>
+                        </p>
+                        <p><strong>Fecha y Hora:</strong> {{ evento.fecha_evento.strftime('%d/%m/%Y %H:%M') }}</p>
+                        <p><strong>Duración:</strong> {{ evento.duracion_minutos }} minutos</p>
+                        <p><strong>Ubicación:</strong> {{ evento.ubicacion or 'No especificada' }}</p>
+                    </div>
+                </div>
+                
+                {% if evento.descripcion %}
+                    <p><strong>Descripción:</strong></p>
+                    <div class="text-muted">{{ evento.descripcion|safe }}</div>
+                {% endif %}
+                
+                {% if evento.participantes %}
+                    <p><strong>Participantes:</strong></p>
+                    <p class="text-muted">{{ evento.participantes }}</p>
+                {% endif %}
+                
+                {% if evento.notas %}
+                    <p><strong>Notas:</strong></p>
+                    <div class="text-muted">{{ evento.notas|safe }}</div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Recordatorio:</strong> 
+                            {% if evento.recordatorio %}
+                                <span class="badge bg-success">Activado</span>
+                                ({{ evento.minutos_recordatorio }} minutos antes)
+                            {% else %}
+                                <span class="badge bg-secondary">Desactivado</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Fecha de Creación:</strong> {{ evento.fecha_creacion.strftime('%d/%m/%Y') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Información Temporal</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <i class="fas fa-calendar-alt fa-3x text-primary mb-3"></i>
+                    <h4>{{ evento.fecha_evento.strftime('%d') }}</h4>
+                    <p class="text-muted">{{ evento.fecha_evento.strftime('%B %Y') }}</p>
+                    <hr>
+                    <h5>{{ evento.fecha_evento.strftime('%H:%M') }}</h5>
+                    <p class="text-muted">{{ evento.duracion_minutos }} minutos</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('agenda.editar', id=evento.id) }}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i> Editar Evento
+                    </a>
+                    <a href="{{ url_for('proyecto.detalle', id=evento.proyecto.id) }}" class="btn btn-outline-info">
+                        <i class="fas fa-project-diagram"></i> Ver Proyecto
+                    </a>
+                    <a href="{{ url_for('agenda.calendario') }}" class="btn btn-outline-success">
+                        <i class="fas fa-calendar"></i> Ver Calendario
+                    </a>
+                    <a href="{{ url_for('agenda.index') }}?proyecto={{ evento.proyecto.id }}" class="btn btn-outline-warning">
+                        <i class="fas fa-list"></i> Otros Eventos del Proyecto
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tarea.titulo }} - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ tarea.titulo }}</h1>
+    <div>
+        <a href="{{ url_for('tarea.editar', id=tarea.id) }}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+        <a href="{{ url_for('tarea.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Información de la Tarea</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Título:</strong> {{ tarea.titulo }}</p>
+                        <p><strong>Proyecto:</strong> 
+                            <a href="{{ url_for('proyecto.detalle', id=tarea.proyecto.id) }}">
+                                {{ tarea.proyecto.nombre }}
+                            </a>
+                        </p>
+                        <p><strong>Empresa:</strong> {{ tarea.proyecto.empresa.nombre }}</p>
+                        <p><strong>Estado:</strong> 
+                            <span class="badge bg-{{ 'success' if tarea.estado == 'completada' else 'primary' if tarea.estado == 'en_progreso' else 'warning' }}">
+                                {{ tarea.estado.replace('_', ' ').title() }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Prioridad:</strong> 
+                            <span class="badge bg-{{ 'danger' if tarea.prioridad == 'critica' else 'warning' if tarea.prioridad == 'alta' else 'info' }}">
+                                {{ tarea.prioridad.title() }}
+                            </span>
+                        </p>
+                        <p><strong>Tipo:</strong> 
+                            <span class="badge bg-{{ 'danger' if tarea.tipo == 'bug' else 'success' if tarea.tipo == 'mejora' else 'primary' }}">
+                                {{ tarea.tipo.title() }}
+                            </span>
+                        </p>
+                        <p><strong>Asignado a:</strong> {{ tarea.asignado_a or 'No asignado' }}</p>
+                        <p><strong>Fecha de Creación:</strong> {{ tarea.fecha_creacion.strftime('%d/%m/%Y') }}</p>
+                    </div>
+                </div>
+                
+                {% if tarea.descripcion %}
+                    <p><strong>Descripción:</strong></p>
+                    <div class="text-muted">{{ tarea.descripcion|safe }}</div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Fecha Inicio:</strong> {{ tarea.fecha_inicio.strftime('%d/%m/%Y') if tarea.fecha_inicio else 'No especificada' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Fecha Fin Estimada:</strong> {{ tarea.fecha_fin_estimada.strftime('%d/%m/%Y') if tarea.fecha_fin_estimada else 'No especificada' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Fecha Fin Real:</strong> {{ tarea.fecha_fin_real.strftime('%d/%m/%Y') if tarea.fecha_fin_real else 'No completada' }}</p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Estimación:</strong> {{ tarea.estimacion_horas or 'No especificada' }} horas</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Horas Trabajadas:</strong> {{ tarea.horas_trabajadas or 0 }} horas</p>
+                    </div>
+                </div>
+                
+                {% if tarea.comentarios %}
+                    <p><strong>Comentarios:</strong></p>
+                    <div class="text-muted">{{ tarea.comentarios|safe }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Progreso</h5>
+            </div>
+            <div class="card-body">
+                {% if tarea.estimacion_horas and tarea.horas_trabajadas %}
+                    {% set progreso = (tarea.horas_trabajadas / tarea.estimacion_horas * 100)|round|int %}
+                    <div class="text-center mb-3">
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ progreso }}%">
+                                {{ progreso }}%
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ tarea.horas_trabajadas }} de {{ tarea.estimacion_horas }} horas</small>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No hay información de progreso disponible</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('tarea.editar', id=tarea.id) }}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i> Editar Tarea
+                    </a>
+                    <a href="{{ url_for('proyecto.detalle', id=tarea.proyecto.id) }}" class="btn btn-outline-info">
+                        <i class="fas fa-project-diagram"></i> Ver Proyecto
+                    </a>
+                    <a href="{{ url_for('tarea.index') }}?proyecto={{ tarea.proyecto.id }}" class="btn btn-outline-success">
+                        <i class="fas fa-list"></i> Otras Tareas del Proyecto
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

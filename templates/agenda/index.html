@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Agenda - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Agenda</h1>
+    <div>
+        <a href="{{ url_for('agenda.calendario') }}" class="btn btn-outline-primary">
+            <i class="fas fa-calendar-alt"></i> Vista Calendario
+        </a>
+        <a href="{{ url_for('agenda.nuevo') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Evento
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label for="estado" class="form-label">Estado</label>
+                <select name="estado" id="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="programado" {{ 'selected' if request.args.get('estado') == 'programado' }}>Programado</option>
+                    <option value="en_curso" {{ 'selected' if request.args.get('estado') == 'en_curso' }}>En Curso</option>
+                    <option value="completado" {{ 'selected' if request.args.get('estado') == 'completado' }}>Completado</option>
+                    <option value="cancelado" {{ 'selected' if request.args.get('estado') == 'cancelado' }}>Cancelado</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="tipo" class="form-label">Tipo</label>
+                <select name="tipo" id="tipo" class="form-select">
+                    <option value="">Todos los tipos</option>
+                    <option value="reunion" {{ 'selected' if request.args.get('tipo') == 'reunion' }}>Reunión</option>
+                    <option value="hito" {{ 'selected' if request.args.get('tipo') == 'hito' }}>Hito</option>
+                    <option value="entrega" {{ 'selected' if request.args.get('tipo') == 'entrega' }}>Entrega</option>
+                    <option value="revision" {{ 'selected' if request.args.get('tipo') == 'revision' }}>Revisión</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="proyecto" class="form-label">Proyecto</label>
+                <select name="proyecto" id="proyecto" class="form-select">
+                    <option value="">Todos los proyectos</option>
+                    {% for proyecto in proyectos %}
+                        <option value="{{ proyecto.id }}" {{ 'selected' if request.args.get('proyecto', type=int) == proyecto.id }}>
+                            {{ proyecto.empresa.nombre }} - {{ proyecto.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if eventos.items %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Proyecto</th>
+                            <th>Tipo</th>
+                            <th>Fecha y Hora</th>
+                            <th>Duración</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for evento in eventos.items %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('agenda.detalle', id=evento.id) }}">
+                                        {{ evento.titulo }}
+                                    </a>
+                                </td>
+                                <td>{{ evento.proyecto.nombre }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'primary' if evento.tipo == 'reunion' else 'success' if evento.tipo == 'hito' else 'warning' if evento.tipo == 'entrega' else 'info' }}">
+                                        {{ evento.tipo.title() }}
+                                    </span>
+                                </td>
+                                <td>{{ evento.fecha_evento.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td>{{ evento.duracion_minutos }} min</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if evento.estado == 'completado' else 'primary' if evento.estado == 'en_curso' else 'warning' if evento.estado == 'programado' else 'secondary' }}">
+                                        {{ evento.estado.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('agenda.editar', id=evento.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('agenda.eliminar', id=evento.id) }}" 
+                                          class="d-inline" onsubmit="return confirm('¿Está seguro?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-calendar fa-3x text-muted mb-3"></i>
+                <h5>No hay eventos registrados</h5>
+                <p class="text-muted">Comience creando su primer evento</p>
+                <a href="{{ url_for('agenda.nuevo') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nuevo Evento
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

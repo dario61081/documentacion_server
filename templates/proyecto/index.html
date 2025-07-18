@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Proyectos - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Proyectos</h1>
+    <a href="{{ url_for('proyecto.nuevo') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nuevo Proyecto
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="estado" class="form-label">Estado</label>
+                <select name="estado" id="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="planificacion" {{ 'selected' if request.args.get('estado') == 'planificacion' }}>Planificación</option>
+                    <option value="en_progreso" {{ 'selected' if request.args.get('estado') == 'en_progreso' }}>En Progreso</option>
+                    <option value="completado" {{ 'selected' if request.args.get('estado') == 'completado' }}>Completado</option>
+                    <option value="cancelado" {{ 'selected' if request.args.get('estado') == 'cancelado' }}>Cancelado</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="empresa" class="form-label">Empresa</label>
+                <select name="empresa" id="empresa" class="form-select">
+                    <option value="">Todas las empresas</option>
+                    {% for empresa in empresas %}
+                        <option value="{{ empresa.id }}" {{ 'selected' if request.args.get('empresa', type=int) == empresa.id }}>
+                            {{ empresa.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if proyectos.items %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Empresa</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                            <th>Progreso</th>
+                            <th>Fecha Inicio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for proyecto in proyectos.items %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('proyecto.detalle', id=proyecto.id) }}">
+                                        {{ proyecto.nombre }}
+                                    </a>
+                                </td>
+                                <td>{{ proyecto.empresa.nombre }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if proyecto.estado == 'completado' else 'primary' if proyecto.estado == 'en_progreso' else 'secondary' }}">
+                                        {{ proyecto.estado.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if proyecto.prioridad == 'critica' else 'warning' if proyecto.prioridad == 'alta' else 'info' }}">
+                                        {{ proyecto.prioridad.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ proyecto.progreso }}%">
+                                            {{ proyecto.progreso }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ proyecto.fecha_inicio.strftime('%d/%m/%Y') if proyecto.fecha_inicio else '-' }}</td>
+                                <td>
+                                    <a href="{{ url_for('proyecto.editar', id=proyecto.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('proyecto.eliminar', id=proyecto.id) }}" 
+                                          class="d-inline" onsubmit="return confirm('¿Está seguro?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            {% if proyectos.pages > 1 %}
+                <nav aria-label="Paginación">
+                    <ul class="pagination justify-content-center">
+                        {% if proyectos.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('proyecto.index', page=proyectos.prev_num) }}">Anterior</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in proyectos.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != proyectos.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('proyecto.index', page=page_num) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">…</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if proyectos.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('proyecto.index', page=proyectos.next_num) }}">Siguiente</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-project-diagram fa-3x text-muted mb-3"></i>
+                <h5>No hay proyectos registrados</h5>
+                <p class="text-muted">Comience creando su primer proyecto</p>
+                <a href="{{ url_for('proyecto.nuevo') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nuevo Proyecto
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

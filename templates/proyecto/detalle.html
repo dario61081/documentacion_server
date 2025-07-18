@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}{{ proyecto.nombre }} - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ proyecto.nombre }}</h1>
+    <div>
+        <a href="{{ url_for('proyecto.editar', id=proyecto.id) }}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+        <a href="{{ url_for('proyecto.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Información del Proyecto</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Nombre:</strong> {{ proyecto.nombre }}</p>
+                        <p><strong>Empresa:</strong> 
+                            <a href="{{ url_for('empresa.detalle', id=proyecto.empresa.id) }}">
+                                {{ proyecto.empresa.nombre }}
+                            </a>
+                        </p>
+                        <p><strong>Estado:</strong> 
+                            <span class="badge bg-{{ 'success' if proyecto.estado == 'completado' else 'primary' }}">
+                                {{ proyecto.estado.replace('_', ' ').title() }}
+                            </span>
+                        </p>
+                        <p><strong>Prioridad:</strong> 
+                            <span class="badge bg-{{ 'danger' if proyecto.prioridad == 'critica' else 'warning' if proyecto.prioridad == 'alta' else 'info' }}">
+                                {{ proyecto.prioridad.title() }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Progreso:</strong></p>
+                        <div class="progress mb-3" style="height: 25px;">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ proyecto.progreso }}%">
+                                {{ proyecto.progreso }}%
+                            </div>
+                        </div>
+                        <p><strong>Presupuesto:</strong> {{ "${:,.2f}".format(proyecto.presupuesto) if proyecto.presupuesto else 'No especificado' }}</p>
+                        <p><strong>Fecha de Creación:</strong> {{ proyecto.fecha_creacion.strftime('%d/%m/%Y') }}</p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Fecha Inicio:</strong> {{ proyecto.fecha_inicio.strftime('%d/%m/%Y') if proyecto.fecha_inicio else 'No especificada' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Fecha Fin Estimada:</strong> {{ proyecto.fecha_fin_estimada.strftime('%d/%m/%Y') if proyecto.fecha_fin_estimada else 'No especificada' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Fecha Fin Real:</strong> {{ proyecto.fecha_fin_real.strftime('%d/%m/%Y') if proyecto.fecha_fin_real else 'No completado' }}</p>
+                    </div>
+                </div>
+                
+                {% if proyecto.descripcion %}
+                    <p><strong>Descripción:</strong></p>
+                    <div class="text-muted">{{ proyecto.descripcion|safe }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tareas del proyecto -->
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Tareas ({{ proyecto.tareas|length }})</h5>
+                <a href="{{ url_for('tarea.nueva') }}?proyecto_id={{ proyecto.id }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Nueva Tarea
+                </a>
+            </div>
+            <div class="card-body">
+                {% if proyecto.tareas %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Estado</th>
+                                    <th>Prioridad</th>
+                                    <th>Asignado a</th>
+                                    <th>Fecha Fin</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tarea in proyecto.tareas %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('tarea.detalle', id=tarea.id) }}">
+                                                {{ tarea.titulo }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if tarea.estado == 'completada' else 'primary' if tarea.estado == 'en_progreso' else 'warning' }}">
+                                                {{ tarea.estado.replace('_', ' ').title() }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'danger' if tarea.prioridad == 'critica' else 'warning' if tarea.prioridad == 'alta' else 'info' }}">
+                                                {{ tarea.prioridad.title() }}
+                                            </span>
+                                        </td>
+                                        <td>{{ tarea.asignado_a or '-' }}</td>
+                                        <td>{{ tarea.fecha_fin_estimada.strftime('%d/%m/%Y') if tarea.fecha_fin_estimada else '-' }}</td>
+                                        <td>
+                                            <a href="{{ url_for('tarea.detalle', id=tarea.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                        <h6>No hay tareas registradas</h6>
+                        <p class="text-muted">Comience creando la primera tarea para este proyecto</p>
+                        <a href="{{ url_for('tarea.nueva') }}?proyecto_id={{ proyecto.id }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Nueva Tarea
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Eventos de agenda -->
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Eventos de Agenda ({{ proyecto.agendas|length }})</h5>
+                <a href="{{ url_for('agenda.nuevo') }}?proyecto_id={{ proyecto.id }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Nuevo Evento
+                </a>
+            </div>
+            <div class="card-body">
+                {% if proyecto.agendas %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Tipo</th>
+                                    <th>Fecha</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for evento in proyecto.agendas %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('agenda.detalle', id=evento.id) }}">
+                                                {{ evento.titulo }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary">
+                                                {{ evento.tipo.title() }}
+                                            </span>
+                                        </td>
+                                        <td>{{ evento.fecha_evento.strftime('%d/%m/%Y %H:%M') }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if evento.estado == 'completado' else 'warning' }}">
+                                                {{ evento.estado.replace('_', ' ').title() }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('agenda.detalle', id=evento.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar fa-3x text-muted mb-3"></i>
+                        <h6>No hay eventos registrados</h6>
+                        <p class="text-muted">Comience creando el primer evento para este proyecto</p>
+                        <a href="{{ url_for('agenda.nuevo') }}?proyecto_id={{ proyecto.id }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Nuevo Evento
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Estadísticas del Proyecto</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <h3 class="text-primary">{{ proyecto.tareas|length }}</h3>
+                    <p class="text-muted">Tareas Totales</p>
+                </div>
+                <hr>
+                <div class="text-center mb-3">
+                    <h3 class="text-success">
+                        {{ proyecto.tareas|selectattr("estado", "equalto", "completada")|list|length }}
+                    </h3>
+                    <p class="text-muted">Tareas Completadas</p>
+                </div>
+                <hr>
+                <div class="text-center mb-3">
+                    <h3 class="text-warning">
+                        {{ proyecto.tareas|selectattr("estado", "equalto", "pendiente")|list|length }}
+                    </h3>
+                    <p class="text-muted">Tareas Pendientes</p>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h3 class="text-info">{{ proyecto.agendas|length }}</h3>
+                    <p class="text-muted">Eventos Programados</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('tarea.nueva') }}?proyecto_id={{ proyecto.id }}" class="btn btn-outline-primary">
+                        <i class="fas fa-plus"></i> Nueva Tarea
+                    </a>
+                    <a href="{{ url_for('agenda.nuevo') }}?proyecto_id={{ proyecto.id }}" class="btn btn-outline-success">
+                        <i class="fas fa-calendar-plus"></i> Nuevo Evento
+                    </a>
+                    <a href="{{ url_for('tarea.index') }}?proyecto={{ proyecto.id }}" class="btn btn-outline-info">
+                        <i class="fas fa-list"></i> Ver Todas las Tareas
+                    </a>
+                    <a href="{{ url_for('agenda.index') }}?proyecto={{ proyecto.id }}" class="btn btn-outline-warning">
+                        <i class="fas fa-calendar"></i> Ver Todos los Eventos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

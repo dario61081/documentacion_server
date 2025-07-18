@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}{{ empresa.nombre }} - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ empresa.nombre }}</h1>
+    <div>
+        <a href="{{ url_for('empresa.editar', id=empresa.id) }}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+        <a href="{{ url_for('empresa.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Información de la Empresa</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Nombre:</strong> {{ empresa.nombre }}</p>
+                        <p><strong>Email:</strong> {{ empresa.email or 'No especificado' }}</p>
+                        <p><strong>Teléfono:</strong> {{ empresa.telefono or 'No especificado' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Estado:</strong> 
+                            <span class="badge bg-{{ 'success' if empresa.activa else 'secondary' }}">
+                                {{ 'Activa' if empresa.activa else 'Inactiva' }}
+                            </span>
+                        </p>
+                        <p><strong>Fecha de Creación:</strong> {{ empresa.fecha_creacion.strftime('%d/%m/%Y') }}</p>
+                    </div>
+                </div>
+                
+                {% if empresa.direccion %}
+                    <p><strong>Dirección:</strong> {{ empresa.direccion }}</p>
+                {% endif %}
+                
+                {% if empresa.descripcion %}
+                    <p><strong>Descripción:</strong></p>
+                    <div class="text-muted">{{ empresa.descripcion|safe }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Proyectos de la empresa -->
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Proyectos ({{ empresa.proyectos|length }})</h5>
+                <a href="{{ url_for('proyecto.nuevo') }}?empresa_id={{ empresa.id }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Nuevo Proyecto
+                </a>
+            </div>
+            <div class="card-body">
+                {% if empresa.proyectos %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Estado</th>
+                                    <th>Progreso</th>
+                                    <th>Fecha Inicio</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for proyecto in empresa.proyectos %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('proyecto.detalle', id=proyecto.id) }}">
+                                                {{ proyecto.nombre }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if proyecto.estado == 'completado' else 'primary' }}">
+                                                {{ proyecto.estado.replace('_', ' ').title() }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar" role="progressbar" 
+                                                     style="width: {{ proyecto.progreso }}%">
+                                                    {{ proyecto.progreso }}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ proyecto.fecha_inicio.strftime('%d/%m/%Y') if proyecto.fecha_inicio else '-' }}</td>
+                                        <td>
+                                            <a href="{{ url_for('proyecto.detalle', id=proyecto.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-project-diagram fa-3x text-muted mb-3"></i>
+                        <h6>No hay proyectos registrados</h6>
+                        <p class="text-muted">Comience creando el primer proyecto para esta empresa</p>
+                        <a href="{{ url_for('proyecto.nuevo') }}?empresa_id={{ empresa.id }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Nuevo Proyecto
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Estadísticas</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <h3 class="text-primary">{{ empresa.proyectos|length }}</h3>
+                    <p class="text-muted">Proyectos Totales</p>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h3 class="text-success">
+                        {{ empresa.proyectos|selectattr("estado", "equalto", "completado")|list|length }}
+                    </h3>
+                    <p class="text-muted">Proyectos Completados</p>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h3 class="text-warning">
+                        {{ empresa.proyectos|selectattr("estado", "equalto", "en_progreso")|list|length }}
+                    </h3>
+                    <p class="text-muted">Proyectos en Progreso</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
