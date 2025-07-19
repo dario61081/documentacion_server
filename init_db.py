@@ -4,7 +4,7 @@ Script para inicializar la base de datos con datos de ejemplo
 """
 
 from app import app
-from models import db, Empresa, Proyecto, Tarea, Agenda
+from models import db, Empresa, Proyecto, Tarea, Agenda, GitRepository, GitIssue
 from datetime import datetime, date, timedelta
 
 def init_database():
@@ -195,8 +195,99 @@ def init_database():
         db.session.commit()
         print("Eventos de agenda creados exitosamente.")
         
+        # Crear repositorios Git de ejemplo
+        create_git_repositories()
+        
         print("\n¡Base de datos inicializada con datos de ejemplo!")
         print("Puede acceder a la aplicación y explorar los datos creados.")
+
+def create_git_repositories():
+    """Crear repositorios Git de ejemplo"""
+    print("Creando repositorios Git de ejemplo...")
+    
+    # Obtener proyectos existentes
+    proyecto_web = Proyecto.query.filter_by(nombre="Sitio Web Corporativo").first()
+    proyecto_app = Proyecto.query.filter_by(nombre="App Móvil de Gestión").first()
+    
+    if not proyecto_web or not proyecto_app:
+        print("⚠️  Proyectos no encontrados, saltando creación de repositorios Git")
+        return
+    
+    # Repositorio GitHub para proyecto web
+    repo_github = GitRepository(
+        nombre="Repositorio Principal Web",
+        propietario="empresa-ejemplo",
+        repositorio="sitio-web-corporativo",
+        tipo="github",
+        token_acceso="ghp_ejemplo_token_github_aqui",
+        activo=True,
+        proyecto_id=proyecto_web.id
+    )
+    
+    # Repositorio Gitea para proyecto app
+    repo_gitea = GitRepository(
+        nombre="Repositorio App Móvil",
+        propietario="dev-team",
+        repositorio="app-movil-gestion",
+        tipo="gitea",
+        url_base="https://git.empresa.com",
+        token_acceso="gitea_ejemplo_token_aqui",
+        activo=True,
+        proyecto_id=proyecto_app.id
+    )
+    
+    db.session.add(repo_github)
+    db.session.add(repo_gitea)
+    db.session.flush()  # Para obtener los IDs
+    
+    # Issues de ejemplo
+    issues = [
+        GitIssue(
+            numero_issue=1,
+            titulo_git="Implementar diseño responsive",
+            descripcion_git="El sitio web necesita ser completamente responsive.",
+            estado_git="open",
+            etiquetas='["enhancement", "frontend", "alta"]',
+            asignado_git="frontend-dev",
+            url_issue="https://github.com/empresa-ejemplo/sitio-web-corporativo/issues/1",
+            fecha_creacion_git=datetime.now() - timedelta(days=5),
+            fecha_actualizacion_git=datetime.now() - timedelta(days=1),
+            repositorio_id=repo_github.id
+        ),
+        GitIssue(
+            numero_issue=2,
+            titulo_git="Bug en formulario de contacto",
+            descripcion_git="El formulario no envía emails correctamente.",
+            estado_git="open",
+            etiquetas='["bug", "backend", "critica"]',
+            asignado_git="backend-dev",
+            url_issue="https://github.com/empresa-ejemplo/sitio-web-corporativo/issues/2",
+            fecha_creacion_git=datetime.now() - timedelta(days=3),
+            fecha_actualizacion_git=datetime.now() - timedelta(hours=6),
+            repositorio_id=repo_github.id
+        ),
+        GitIssue(
+            numero_issue=1,
+            titulo_git="Implementar autenticación biométrica",
+            descripcion_git="Agregar soporte para huella dactilar.",
+            estado_git="open",
+            etiquetas='["feature", "security", "mobile"]',
+            asignado_git="mobile-dev",
+            url_issue="https://git.empresa.com/dev-team/app-movil-gestion/issues/1",
+            fecha_creacion_git=datetime.now() - timedelta(days=7),
+            fecha_actualizacion_git=datetime.now() - timedelta(days=1),
+            repositorio_id=repo_gitea.id
+        )
+    ]
+    
+    db.session.add_all(issues)
+    
+    # Actualizar fechas de sincronización
+    repo_github.ultima_sincronizacion = datetime.now() - timedelta(hours=2)
+    repo_gitea.ultima_sincronizacion = datetime.now() - timedelta(hours=1)
+    
+    db.session.commit()
+    print(f"✅ Creados 2 repositorios Git con 3 issues de ejemplo")
 
 if __name__ == "__main__":
     init_database()

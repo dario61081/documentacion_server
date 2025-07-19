@@ -126,6 +126,13 @@
                     <a href="{{ url_for('tarea.index') }}?proyecto={{ tarea.proyecto.id }}" class="btn btn-outline-success">
                         <i class="fas fa-list"></i> Otras Tareas del Proyecto
                     </a>
+                    {% if not tarea.git_issues and tarea.proyecto.git_repositories %}
+                        <form method="POST" action="{{ url_for('git.create_issue_for_tarea', tarea_id=tarea.id) }}" class="d-grid">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="fab fa-git-alt"></i> Crear Issue en Git
+                            </button>
+                        </form>
+                    {% endif %}
                 </div>
             </div>
         </div>

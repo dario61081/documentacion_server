@@ -9,3 +9,12 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
         'sqlite:///' + os.path.join(basedir, 'app.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    
+    # Configuración Git Integration
+    GITHUB_TOKEN = os.environ.get('GITHUB_TOKEN')
+    GITEA_URL = os.environ.get('GITEA_URL') or 'https://gitea.com'
+    GITEA_TOKEN = os.environ.get('GITEA_TOKEN')
+    
+    # Configuración de sincronización
+    GIT_SYNC_ENABLED = os.environ.get('GIT_SYNC_ENABLED', 'True').lower() == 'true'
+    GIT_WEBHOOK_SECRET = os.environ.get('GIT_WEBHOOK_SECRET') or 'webhook-secret-change-in-production'
