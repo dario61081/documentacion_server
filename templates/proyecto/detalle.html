@@ -139,73 +139,6 @@
             </div>
         </div>
 
-        <!-- Repositorios Git -->
-        <div class="card mt-4">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Repositorios Git ({{ proyecto.git_repositories|length }})</h5>
-                <a href="{{ url_for('git.nuevo_repositorio') }}?proyecto_id={{ proyecto.id }}" class="btn btn-sm btn-success">
-                    <i class="fab fa-git-alt"></i> Conectar Repositorio
-                </a>
-            </div>
-            <div class="card-body">
-                {% if proyecto.git_repositories %}
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Repositorio</th>
-                                    <th>Tipo</th>
-                                    <th>Estado</th>
-                                    <th>Issues</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for repo in proyecto.git_repositories %}
-                                    <tr>
-                                        <td>
-                                            <a href="{{ url_for('git.detalle_repositorio', id=repo.id) }}">
-                                                {{ repo.propietario }}/{{ repo.repositorio }}
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-{{ 'dark' if repo.tipo == 'github' else 'success' }}">
-                                                <i class="fab fa-{{ repo.tipo }}"></i> {{ repo.tipo.title() }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-{{ 'success' if repo.activo else 'secondary' }}">
-                                                {{ 'Activo' if repo.activo else 'Inactivo' }}
-                                            </span>
-                                        </td>
-                                        <td>{{ repo.issues|length }}</td>
-                                        <td>
-                                            <a href="{{ url_for('git.detalle_repositorio', id=repo.id) }}" 
-                                               class="btn btn-sm btn-outline-primary">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            <a href="{{ url_for('git.sync_repositorio', id=repo.id) }}" 
-                                               class="btn btn-sm btn-outline-success">
-                                                <i class="fas fa-sync"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% else %}
-                    <div class="text-center py-4">
-                        <i class="fab fa-git-alt fa-3x text-muted mb-3"></i>
-                        <h6>No hay repositorios conectados</h6>
-                        <p class="text-muted">Conecta un repositorio Git para sincronizar tareas como issues</p>
-                        <a href="{{ url_for('git.nuevo_repositorio') }}?proyecto_id={{ proyecto.id }}" class="btn btn-success">
-                            <i class="fab fa-git-alt"></i> Conectar Repositorio
-                        </a>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
 
         <!-- Eventos de agenda -->
         <div class="card mt-4">
@@ -322,11 +255,6 @@
                     <a href="{{ url_for('agenda.index') }}?proyecto={{ proyecto.id }}" class="btn btn-outline-warning">
                         <i class="fas fa-calendar"></i> Ver Todos los Eventos
                     </a>
-                    {% if proyecto.git_repositories %}
-                        <a href="{{ url_for('git.detalle_repositorio', id=proyecto.git_repositories[0].id) }}" class="btn btn-outline-success">
-                            <i class="fab fa-git-alt"></i> Ver Repositorio Git
-                        </a>
-                    {% endif %}
                 </div>
             </div>
         </div>

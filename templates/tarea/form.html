@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ title }} - Sistema de GestiÃ³n de Proyectos{% endblock %}
+{% block title %}{{ title }} - Sistema de Gestiï¿½n de Proyectos{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -129,7 +129,6 @@
 {% block scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Configuraci—n comœn de Quill
     var quillConfig = {
         theme: 'snow',
         modules: {
@@ -144,7 +143,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    // Inicializar Quill para descripci—n
+    // Inicializar Quill para descripciï¿½n
     var quillDescripcion = new Quill('#descripcion-editor', quillConfig);
     var hiddenDescripcion = document.getElementById('descripcion-hidden');
     if (hiddenDescripcion.value) {

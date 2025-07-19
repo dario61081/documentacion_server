@@ -131,7 +131,6 @@
 {% block scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Configuraci—n comœn de Quill
     var quillConfig = {
         theme: 'snow',
         modules: {
@@ -146,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    // Inicializar Quill para descripci—n
+    // Inicializar Quill para descripciï¿½n
     var quillDescripcion = new Quill('#descripcion-editor', quillConfig);
     var hiddenDescripcion = document.getElementById('descripcion-hidden');
     if (hiddenDescripcion.value) {

@@ -17,13 +17,12 @@ class Proyecto(db.Model):
     fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow)
     fecha_actualizacion = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    # Claves for√°neas
+    # Claves foráneas
     empresa_id = db.Column(db.Integer, db.ForeignKey('empresas.id'), nullable=False)
     
     # Relaciones
     tareas = db.relationship('Tarea', backref='proyecto', lazy=True, cascade='all, delete-orphan')
     agendas = db.relationship('Agenda', backref='proyecto', lazy=True, cascade='all, delete-orphan')
-    git_repositories = db.relationship('GitRepository', backref='proyecto', lazy=True, cascade='all, delete-orphan')
     
     def __repr__(self):
         return f'<Proyecto {self.nombre}>'

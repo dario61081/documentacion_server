@@ -4,7 +4,7 @@ Script para inicializar la base de datos con datos de ejemplo
 """
 
 from app import app
-from models import db, Empresa, Proyecto, Tarea, Agenda, GitRepository, GitIssue
+from models import db, Empresa, Proyecto, Tarea, Agenda
 from datetime import datetime, date, timedelta
 
 def init_database():

@@ -4,7 +4,7 @@ from config import Config
 from models import db
 from controllers import (
     empresa_bp, proyecto_bp, tarea_bp, agenda_bp, 
-    main_bp, git_bp
+    main_bp
 )
 
 def create_app():
@@ -22,7 +22,6 @@ def create_app():
     app.register_blueprint(proyecto_bp)
     app.register_blueprint(tarea_bp)
     app.register_blueprint(agenda_bp)
-    app.register_blueprint(git_bp)
     
     # Crear tablas si no existen
     with app.app_context():

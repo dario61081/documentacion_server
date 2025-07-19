@@ -86,44 +86,6 @@
             </div>
         </div>
 
-        <!-- Integración Git -->
-        {% if tarea.git_issues %}
-            <div class="card mt-4">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fab fa-git-alt"></i> Issues de Git</h5>
-                </div>
-                <div class="card-body">
-                    {% for git_issue in tarea.git_issues %}
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <div>
-                                <strong>
-                                    <a href="{{ git_issue.url_issue }}" target="_blank" class="text-decoration-none">
-                                        Issue #{{ git_issue.numero_issue }}
-                                        <i class="fas fa-external-link-alt fa-sm"></i>
-                                    </a>
-                                </strong>
-                                <br>
-                                <small class="text-muted">
-                                    {{ git_issue.repositorio.propietario }}/{{ git_issue.repositorio.repositorio }}
-                                    - {{ git_issue.repositorio.tipo.title() }}
-                                </small>
-                            </div>
-                            <div>
-                                <span class="badge bg-{{ 'success' if git_issue.estado_git == 'closed' else 'warning' }}">
-                                    {{ git_issue.estado_git.title() }}
-                                </span>
-                                <form method="POST" action="{{ url_for('git.sync_issue', issue_id=git_issue.id) }}" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-outline-primary ms-2" title="Sincronizar">
-                                        <i class="fas fa-sync"></i>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                        {% if not loop.last %}<hr>{% endif %}
-                    {% endfor %}
-                </div>
-            </div>
-        {% endif %}
     </div>
 
     <div class="col-md-4">
@@ -164,13 +126,6 @@
                     <a href="{{ url_for('tarea.index') }}?proyecto={{ tarea.proyecto.id }}" class="btn btn-outline-success">
                         <i class="fas fa-list"></i> Otras Tareas del Proyecto
                     </a>
-                    {% if not tarea.git_issues and tarea.proyecto.git_repositories %}
-                        <form method="POST" action="{{ url_for('git.create_issue_for_tarea', tarea_id=tarea.id) }}" class="d-grid">
-                            <button type="submit" class="btn btn-outline-primary">
-                                <i class="fab fa-git-alt"></i> Crear Issue en Git
-                            </button>
-                        </form>
-                    {% endif %}
                 </div>
             </div>
         </div>
