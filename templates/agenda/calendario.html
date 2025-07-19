@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Calendario - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Calendario de Eventos</h1>
+    <div>
+        <a href="{{ url_for('agenda.nuevo') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Evento
+        </a>
+        <a href="{{ url_for('agenda.index') }}" class="btn btn-secondary">
+            <i class="fas fa-list"></i> Vista Lista
+        </a>
+    </div>
+</div>
+
+<!-- Navegación del calendario -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <div class="d-flex align-items-center">
+                    <a href="{{ url_for('agenda.calendario', mes=mes-1 if mes > 1 else 12, año=año-1 if mes == 1 else año) }}" 
+                       class="btn btn-outline-primary me-2">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <h4 class="mb-0 mx-3">
+                        {% set meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                                       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] %}
+                        {{ meses[mes] }}
+                    </h4>
+                    <a href="{{ url_for('agenda.calendario', mes=mes+1 if mes < 12 else 1, año=año+1 if mes == 12 else año) }}" 
+                       class="btn btn-outline-primary ms-2">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('agenda.calendario') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-calendar-day"></i> Hoy
+                </a>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#leyendaModal">
+                        <i class="fas fa-info-circle"></i> Leyenda
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Calendario -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered calendar-table">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center">Domingo</th>
+                        <th class="text-center">Lunes</th>
+                        <th class="text-center">Martes</th>
+                        <th class="text-center">Miércoles</th>
+                        <th class="text-center">Jueves</th>
+                        <th class="text-center">Viernes</th>
+                        <th class="text-center">Sábado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Calendario simplificado - Los datos del calendario se pasarán desde el controlador -->
+                    {% for semana in range(6) %}
+                        <tr>
+                            {% for dia_semana in range(7) %}
+                                {% set dia_numero = (semana * 7 + dia_semana + 1) %}
+                                <td class="calendar-day" style="height: 120px; width: 14.28%; vertical-align: top;">
+                                    {% if dia_numero <= 31 %}
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <span class="fw-bold">{{ dia_numero }}</span>
+                                        </div>
+                                        
+                                        <!-- Eventos del día -->
+                                        {% for evento in eventos %}
+                                            {% if evento.fecha_evento.day == dia_numero %}
+                                                <div class="evento-calendario mb-1">
+                                                    <a href="{{ url_for('agenda.detalle', id=evento.id) }}" 
+                                                       class="text-decoration-none">
+                                                        <div class="badge bg-{{ 'success' if evento.tipo == 'reunion' else 'info' if evento.tipo == 'llamada' else 'warning' if evento.tipo == 'entrega' else 'secondary' }} 
+                                                                    text-truncate d-block" 
+                                                             style="font-size: 0.7rem; max-width: 100%;" 
+                                                             title="{{ evento.titulo }} - {{ evento.fecha_evento.strftime('%H:%M') }}">
+                                                            {{ evento.fecha_evento.strftime('%H:%M') }} - {{ evento.titulo[:15] }}{% if evento.titulo|length > 15 %}...{% endif %}
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Leyenda -->
+<div class="modal fade" id="leyendaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Leyenda de Eventos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-6">
+                        <span class="badge bg-success me-2">■</span> Reuniones
+                    </div>
+                    <div class="col-6">
+                        <span class="badge bg-info me-2">■</span> Llamadas
+                    </div>
+                    <div class="col-6 mt-2">
+                        <span class="badge bg-warning me-2">■</span> Entregas
+                    </div>
+                    <div class="col-6 mt-2">
+                        <span class="badge bg-secondary me-2">■</span> Otros
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resumen de eventos del mes -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Eventos de {{ meses[mes] }} {{ año }} ({{ eventos|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if eventos %}
+                    <div class="row">
+                        {% for evento in eventos|sort(attribute='fecha_evento') %}
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card border-start border-{{ 'success' if evento.tipo == 'reunion' else 'info' if evento.tipo == 'llamada' else 'warning' if evento.tipo == 'entrega' else 'secondary' }} border-3">
+                                    <div class="card-body py-2">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="card-title mb-1">
+                                                    <a href="{{ url_for('agenda.detalle', id=evento.id) }}" class="text-decoration-none">
+                                                        {{ evento.titulo }}
+                                                    </a>
+                                                </h6>
+                                                <small class="text-muted">
+                                                    {{ evento.fecha_evento.strftime('%d/%m/%Y %H:%M') }}
+                                                </small>
+                                                {% if evento.proyecto %}
+                                                    <br><small class="text-info">{{ evento.proyecto.nombre }}</small>
+                                                {% endif %}
+                                            </div>
+                                            <span class="badge bg-{{ 'success' if evento.tipo == 'reunion' else 'info' if evento.tipo == 'llamada' else 'warning' if evento.tipo == 'entrega' else 'secondary' }}">
+                                                {{ evento.tipo.title() }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h5>No hay eventos programados</h5>
+                        <p class="text-muted">No hay eventos programados para {{ meses[mes] }} {{ año }}</p>
+                        <a href="{{ url_for('agenda.nuevo') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Crear Evento
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.calendar-table td {
+    border: 1px solid #dee2e6;
+    padding: 5px;
+}
+
+.calendar-day {
+    position: relative;
+}
+
+.evento-calendario {
+    font-size: 0.75rem;
+}
+
+.evento-calendario .badge {
+    cursor: pointer;
+}
+
+.evento-calendario .badge:hover {
+    opacity: 0.8;
+}
+</style>
+{% endblock %}

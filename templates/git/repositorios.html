@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Repositorios Git - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Repositorios Git</h1>
+    <a href="{{ url_for('git.nuevo_repositorio') }}" class="btn btn-primary">
+        <i class="fab fa-git-alt"></i> Conectar Repositorio
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="tipo" class="form-label">Tipo de Servicio</label>
+                <select name="tipo" id="tipo" class="form-select">
+                    <option value="">Todos los tipos</option>
+                    <option value="github" {{ 'selected' if request.args.get('tipo') == 'github' }}>GitHub</option>
+                    <option value="gitea" {{ 'selected' if request.args.get('tipo') == 'gitea' }}>Gitea</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="proyecto" class="form-label">Proyecto</label>
+                <select name="proyecto" id="proyecto" class="form-select">
+                    <option value="">Todos los proyectos</option>
+                    {% for proyecto in proyectos %}
+                        <option value="{{ proyecto.id }}" {{ 'selected' if request.args.get('proyecto', type=int) == proyecto.id }}>
+                            {{ proyecto.empresa.nombre }} - {{ proyecto.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if repositorios.items %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Repositorio</th>
+                            <th>Tipo</th>
+                            <th>Proyecto</th>
+                            <th>Estado</th>
+                            <th>Issues</th>
+                            <th>Última Sync</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for repo in repositorios.items %}
+                            <tr>
+                                <td>
+                                    <div>
+                                        <strong>
+                                            <a href="{{ url_for('git.detalle_repositorio', id=repo.id) }}" class="text-decoration-none">
+                                                {{ repo.propietario }}/{{ repo.repositorio }}
+                                            </a>
+                                        </strong>
+                                        <br>
+                                        <small class="text-muted">{{ repo.nombre }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'dark' if repo.tipo == 'github' else 'success' }}">
+                                        <i class="fab fa-{{ repo.tipo }}"></i> {{ repo.tipo.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('proyecto.detalle', id=repo.proyecto.id) }}" class="text-decoration-none">
+                                        {{ repo.proyecto.nombre }}
+                                    </a>
+                                    <br>
+                                    <small class="text-muted">{{ repo.proyecto.empresa.nombre }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if repo.activo else 'secondary' }}">
+                                        {{ 'Activo' if repo.activo else 'Inactivo' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ repo.issues|length }}</span>
+                                </td>
+                                <td>
+                                    {% if repo.ultima_sincronizacion %}
+                                        {{ repo.ultima_sincronizacion.strftime('%d/%m/%Y %H:%M') }}
+                                    {% else %}
+                                        <span class="text-muted">Nunca</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('git.detalle_repositorio', id=repo.id) }}" 
+                                           class="btn btn-sm btn-outline-primary" title="Ver Detalle">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <form method="POST" action="{{ url_for('git.sync_repositorio', id=repo.id) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Sincronizar">
+                                                <i class="fas fa-sync"></i>
+                                            </button>
+                                        </form>
+                                        <a href="{{ url_for('git.editar_repositorio', id=repo.id) }}" 
+                                           class="btn btn-sm btn-outline-warning" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            {% if repositorios.pages > 1 %}
+                <nav aria-label="Paginación de repositorios">
+                    <ul class="pagination justify-content-center">
+                        {% if repositorios.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('git.repositorios', page=repositorios.prev_num) }}">Anterior</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in repositorios.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != repositorios.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('git.repositorios', page=page_num) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">…</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if repositorios.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('git.repositorios', page=repositorios.next_num) }}">Siguiente</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fab fa-git-alt fa-3x text-muted mb-3"></i>
+                <h5>No hay repositorios Git configurados</h5>
+                <p class="text-muted">Conecta tu primer repositorio para sincronizar tareas como issues</p>
+                <a href="{{ url_for('git.nuevo_repositorio') }}" class="btn btn-primary">
+                    <i class="fab fa-git-alt"></i> Conectar Repositorio
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Estadísticas rápidas -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>{{ repositorios.total }}</h4>
+                <p class="mb-0">Total Repositorios</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>{{ repositorios.items|selectattr('activo')|list|length }}</h4>
+                <p class="mb-0">Repositorios Activos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>{{ repositorios.items|map(attribute='issues')|map('length')|sum }}</h4>
+                <p class="mb-0">Issues Sincronizados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4>{{ repositorios.items|selectattr('tipo', 'equalto', 'github')|list|length }}</h4>
+                <p class="mb-0">Repositorios GitHub</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
