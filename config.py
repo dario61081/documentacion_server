@@ -18,3 +18,11 @@ class Config:
     # Configuración de sincronización
     GIT_SYNC_ENABLED = os.environ.get('GIT_SYNC_ENABLED', 'True').lower() == 'true'
     GIT_WEBHOOK_SECRET = os.environ.get('GIT_WEBHOOK_SECRET') or 'webhook-secret-change-in-production'
+
+class DevelopmentConfig(Config):
+    DEBUG = True
+
+class TestingConfig(Config):
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'postgresql://postgres:postgres@localhost/testdb'
+    WTF_CSRF_ENABLED = False

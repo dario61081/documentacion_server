@@ -10,64 +10,56 @@
 </div>
 
 <!-- Tarjetas de estadísticas -->
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    <div class="col">
+        <div class="card fiori-card h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <h4>{{ total_empresas }}</h4>
-                        <p class="mb-0">Empresas Activas</p>
-                    </div>
-                    <div class="align-self-center">
-                        <i class="fas fa-building fa-2x"></i>
-                    </div>
-                </div>
+                <h5 class="card-title">Empresas Activas</h5>
+                <p class="display-4">{{ total_empresas }}</p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="#" class="text-decoration-none">
+                    Ver detalles <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white">
+    <div class="col">
+        <div class="card fiori-card h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <h4>{{ proyectos_activos }}</h4>
-                        <p class="mb-0">Proyectos Activos</p>
-                    </div>
-                    <div class="align-self-center">
-                        <i class="fas fa-project-diagram fa-2x"></i>
-                    </div>
-                </div>
+                <h5 class="card-title">Proyectos Activos</h5>
+                <p class="display-4">{{ proyectos_activos }}</p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="#" class="text-decoration-none">
+                    Ver detalles <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-white">
+    <div class="col">
+        <div class="card fiori-card h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <h4>{{ tareas_pendientes }}</h4>
-                        <p class="mb-0">Tareas Pendientes</p>
-                    </div>
-                    <div class="align-self-center">
-                        <i class="fas fa-tasks fa-2x"></i>
-                    </div>
-                </div>
+                <h5 class="card-title">Tareas Pendientes</h5>
+                <p class="display-4">{{ tareas_pendientes }}</p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="#" class="text-decoration-none">
+                    Ver detalles <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
+    <div class="col">
+        <div class="card fiori-card h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <h4>{{ tareas_en_progreso }}</h4>
-                        <p class="mb-0">Tareas en Progreso</p>
-                    </div>
-                    <div class="align-self-center">
-                        <i class="fas fa-spinner fa-2x"></i>
-                    </div>
-                </div>
+                <h5 class="card-title">Tareas en Progreso</h5>
+                <p class="display-4">{{ tareas_en_progreso }}</p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="#" class="text-decoration-none">
+                    Ver detalles <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
     </div>

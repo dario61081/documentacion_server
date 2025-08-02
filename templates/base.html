@@ -4,188 +4,246 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Sistema de Gestión de Proyectos{% endblock %}</title>
+    
+    <!-- Theme Styles -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <!-- Fiori Theme -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fiori.css') }}">
+    
     <style>
-        .sidebar {
-            min-height: 100vh;
-            background-color: #343a40;
+        /* Modern sidebar */
+        .fiori-sidebar {
+            background: var(--fiori-surface);
+            box-shadow: var(--fiori-shadow-raised);
+            width: 280px;
+            transition: transform 0.3s ease;
+            z-index: 1000;
         }
-        .sidebar .nav-link {
-            color: #adb5bd;
+        
+        .fiori-sidebar .nav-link {
+            color: var(--fiori-text-secondary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
         }
-        .sidebar .nav-link:hover {
-            color: #fff;
+        
+        .fiori-sidebar .nav-link:hover,
+        .fiori-sidebar .nav-link.active {
+            background-color: rgba(10, 58, 109, 0.05);
+            color: var(--fiori-primary);
+            border-left-color: var(--fiori-primary);
         }
-        .sidebar .nav-link.active {
-            color: #fff;
-            background-color: #495057;
+        
+        /* Content area */
+        .fiori-content {
+            padding: 2rem;
+            transition: margin-left 0.3s ease;
         }
-        .main-content {
-            margin-left: 0;
-        }
-        @media (min-width: 768px) {
-            .main-content {
-                margin-left: 250px;
+        
+        @media (max-width: 767.98px) {
+            .fiori-sidebar {
+                transform: translateX(-100%);
+            }
+            .fiori-sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .fiori-content {
+                padding: 1rem;
             }
         }
+        
+        /* Card hover effect */
+        .fiori-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
     </style>
+    {% block head %}{% endblock %}
 </head>
-<body>
-    <!-- Sidebar -->
-    <nav class="sidebar position-fixed d-none d-md-block">
-        <div class="p-3">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="text-white mb-0">SGP</h4>
-                {% if current_user.is_authenticated %}
-                    <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-user"></i>
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ url_for('auth.perfil') }}">
-                                <i class="fas fa-user"></i> Mi Perfil
-                            </a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('auth.cambiar_password') }}">
-                                <i class="fas fa-key"></i> Cambiar Contraseña
-                            </a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
-                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
-                            </a></li>
-                        </ul>
-                    </div>
-                {% endif %}
-            </div>
+<body class="d-flex">
+    <!-- Modern Sidebar -->
+    <div class="fiori-sidebar position-fixed h-100 d-flex flex-column">
+        <div class="p-4 border-bottom">
+            <h3 class="mb-0">SGP</h3>
+            <small class="text-muted">Sistema de Gestión</small>
+        </div>
+        <nav class="flex-grow-1 mt-3">
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('main.dashboard') }}">
-                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    <a class="nav-link active" href="{{ url_for('main.dashboard') }}">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('empresa.index') }}">
-                        <i class="fas fa-building"></i> Empresas
+                        <i class="fas fa-building me-2"></i> Empresas
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('proyecto.index') }}">
-                        <i class="fas fa-project-diagram"></i> Proyectos
+                        <i class="fas fa-project-diagram me-2"></i> Proyectos
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('tarea.index') }}">
-                        <i class="fas fa-tasks"></i> Tareas
+                        <i class="fas fa-tasks me-2"></i> Tareas
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('agenda.index') }}">
-                        <i class="fas fa-calendar"></i> Agenda
+                        <i class="fas fa-calendar me-2"></i> Agenda
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('agenda.calendario') }}">
-                        <i class="fas fa-calendar-alt"></i> Calendario
+                        <i class="fas fa-calendar-alt me-2"></i> Calendario
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('git.repositorios') }}">
-                        <i class="fab fa-git-alt"></i> Git Integration
+                        <i class="fab fa-git-alt me-2"></i> Git Integration
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('git.issues') }}">
-                        <i class="fas fa-bug"></i> Issues Git
+                        <i class="fas fa-bug me-2"></i> Issues Git
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('facturacion.index') }}">
-                        <i class="fas fa-file-invoice"></i> Facturación
+                        <i class="fas fa-file-invoice me-2"></i> Facturación
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('documentacion.index') }}">
-                        <i class="fas fa-book"></i> Documentación
+                        <i class="fas fa-book me-2"></i> Documentación
                     </a>
                 </li>
                 {% if current_user.is_authenticated and current_user.has_permission('usuario.view') %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('auth.usuarios') }}">
-                        <i class="fas fa-users"></i> Usuarios
+                        <i class="fas fa-users me-2"></i> Usuarios
                     </a>
                 </li>
                 {% endif %}
                 {% if current_user.is_authenticated and current_user.has_permission('rol.view') %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('auth.roles') }}">
-                        <i class="fas fa-user-shield"></i> Roles
+                        <i class="fas fa-user-shield me-2"></i> Roles
+                    </a>
+                </li>
+                {% endif %}
+                
+                <!-- Separador y logout en sidebar -->
+                {% if current_user.is_authenticated %}
+                <li class="nav-item mt-3 pt-3 border-top">
+                    <a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">
+                        <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
                     </a>
                 </li>
                 {% endif %}
             </ul>
-        </div>
-    </nav>
-
-    <!-- Mobile Navigation -->
-    <nav class="navbar navbar-expand-md navbar-dark bg-dark d-md-none">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">SGP</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        </nav>
+        <div class="p-3 border-top">
+            {% if current_user.is_authenticated %}
+            <div class="dropdown">
+                <div class="d-flex align-items-center dropdown-toggle" data-bs-toggle="dropdown" style="cursor: pointer;">
+                    <img src="{{ current_user.get_avatar_url() }}" 
+                         alt="Avatar" 
+                         class="rounded-circle me-3"
+                         style="width: 40px; height: 40px; object-fit: cover;">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-0">{{ current_user.nombre }}</h6>
+                        <small class="text-muted">
+                          {% if current_user.roles %}
+                            {% for role in current_user.roles %}
+                              {{ role.nombre }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                          {% else %}
+                            Sin roles asignados
+                          {% endif %}
+                        </small>
+                    </div>
+                </div>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li class="dropdown-header">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ current_user.get_avatar_url() }}" 
+                                 alt="Avatar" 
+                                 class="rounded-circle me-2"
+                                 style="width: 32px; height: 32px; object-fit: cover;">
+                            <div>
+                                <div class="fw-bold">{{ current_user.nombre_completo }}</div>
+                                <small class="text-muted">{{ current_user.email }}</small>
+                            </div>
+                        </div>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('empresa.index') }}">Empresas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('proyecto.index') }}">Proyectos</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('tarea.index') }}">Tareas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('agenda.index') }}">Agenda</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('git.repositorios') }}">Git Integration</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('git.issues') }}">Issues Git</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('documentacion.index') }}">Documentación</a>
-                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.perfil') }}">
+                        <i class="fas fa-user me-2"></i> Mi Perfil
+                    </a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.editar_perfil') }}">
+                        <i class="fas fa-edit me-2"></i> Editar Perfil
+                    </a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.cambiar_password') }}">
+                        <i class="fas fa-key me-2"></i> Cambiar Contraseña
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                        <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                    </a></li>
                 </ul>
             </div>
+            {% endif %}
         </div>
-    </nav>
+    </div>
 
     <!-- Main Content -->
-    <div class="main-content">
-        <div class="container-fluid py-4">
-            <!-- Flash Messages -->
+    <div class="fiori-content flex-grow-1" style="margin-left: 280px;">
+        <!-- Mobile Header -->
+        <header class="fiori-navbar d-md-none mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <button class="btn btn-sm" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h4 class="mb-0">SGP</h4>
+                <div>
+                    {% if current_user.is_authenticated %}
+                    <span class="me-2">{{ current_user.nombre.split()[0] }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div class="container-fluid">
             {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    {% endfor %}
-                {% endif %}
+            {% if messages %}
+            <div class="mt-3">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
             {% endwith %}
 
             {% block content %}{% endblock %}
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script>
+        // Mobile sidebar toggle
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.querySelector('.fiori-sidebar').classList.toggle('mobile-open');
+        });
+    </script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

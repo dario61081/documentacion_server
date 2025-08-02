@@ -1,7 +1,7 @@
 from flask import Flask
 from flask_migrate import Migrate
 from flask_login import LoginManager
-from config import Config
+from config import Config, TestingConfig
 from models import db, Usuario
 from controllers import (
     empresa_bp, proyecto_bp, tarea_bp, agenda_bp, 
@@ -11,10 +11,15 @@ from controllers.auth_controller import auth_bp
 from controllers.usuario_controller import usuario_bp, rol_bp
 from tasks.git_sync_task import init_git_scheduler
 
-def create_app():
+def create_app(config_name='development'):
     """Factory function para crear la aplicacion Flask"""
     app = Flask(__name__)
-    app.config.from_object(Config)
+    
+    # Load configuration
+    if config_name == 'testing':
+        app.config.from_object(TestingConfig)
+    else:
+        app.config.from_object(Config)
     
     # Inicializar extensiones
     db.init_app(app)
