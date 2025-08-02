@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from flask_login import login_user, logout_user, login_required, current_user
 from models import db, Usuario, Rol, Permiso
-from forms.auth_forms import LoginForm, RegistroForm, CambiarPasswordForm
+from forms.auth_forms import LoginForm, RegistroForm, CambiarPasswordForm, UsuarioForm, RolForm, EditarPerfilForm
 from datetime import datetime
 from functools import wraps
 
@@ -116,6 +116,59 @@ def registro():
 def perfil():
     """Perfil del usuario actual"""
     return render_template('auth/perfil.html', usuario=current_user)
+
+@auth_bp.route('/editar-perfil', methods=['GET', 'POST'])
+@login_required
+def editar_perfil():
+    """Editar perfil del usuario actual"""
+    form = EditarPerfilForm(usuario_original=current_user)
+    
+    if form.validate_on_submit():
+        import os
+        from werkzeug.utils import secure_filename
+        import uuid
+        
+        # Actualizar datos básicos
+        current_user.nombre = form.nombre.data
+        current_user.apellido = form.apellido.data
+        current_user.email = form.email.data
+        
+        # Manejar avatar
+        if form.eliminar_avatar.data and current_user.avatar:
+            # Eliminar avatar actual
+            avatar_path = os.path.join('static/avatars', current_user.avatar)
+            if os.path.exists(avatar_path):
+                os.remove(avatar_path)
+            current_user.avatar = None
+        
+        if form.avatar.data:
+            # Eliminar avatar anterior si existe
+            if current_user.avatar:
+                old_avatar_path = os.path.join('static/avatars', current_user.avatar)
+                if os.path.exists(old_avatar_path):
+                    os.remove(old_avatar_path)
+            
+            # Guardar nuevo avatar
+            filename = secure_filename(form.avatar.data.filename)
+            # Generar nombre único
+            name, ext = os.path.splitext(filename)
+            unique_filename = f"{current_user.id}_{uuid.uuid4().hex[:8]}{ext}"
+            
+            avatar_path = os.path.join('static/avatars', unique_filename)
+            form.avatar.data.save(avatar_path)
+            current_user.avatar = unique_filename
+        
+        db.session.commit()
+        flash('Perfil actualizado exitosamente.', 'success')
+        return redirect(url_for('auth.perfil'))
+    
+    # Pre-llenar formulario
+    if request.method == 'GET':
+        form.nombre.data = current_user.nombre
+        form.apellido.data = current_user.apellido
+        form.email.data = current_user.email
+    
+    return render_template('auth/editar_perfil.html', form=form, usuario=current_user)
 
 @auth_bp.route('/cambiar-password', methods=['GET', 'POST'])
 @login_required

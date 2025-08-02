@@ -18,6 +18,7 @@ class Usuario(UserMixin, db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     nombre = db.Column(db.String(100), nullable=False)
     apellido = db.Column(db.String(100), nullable=False)
+    avatar = db.Column(db.String(255), nullable=True)  # Ruta del archivo de avatar
     activo = db.Column(db.Boolean, default=True)
     ultimo_login = db.Column(db.DateTime)
     fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow)
@@ -66,6 +67,20 @@ class Usuario(UserMixin, db.Model):
         """Verifica si el usuario es administrador"""
         return self.has_role('admin')
     
+    def get_avatar_url(self):
+        """Obtiene la URL del avatar del usuario"""
+        if self.avatar:
+            return f'/static/avatars/{self.avatar}'
+        else:
+            # Avatar por defecto usando Gravatar o iniciales
+            import hashlib
+            email_hash = hashlib.md5(self.email.lower().encode('utf-8')).hexdigest()
+            return f'https://www.gravatar.com/avatar/{email_hash}?d=identicon&s=150'
+    
+    def get_initials(self):
+        """Obtiene las iniciales del usuario"""
+        return f"{self.nombre[0].upper()}{self.apellido[0].upper()}" if self.nombre and self.apellido else "??"
+    
     def to_dict(self):
         return {
             'id': self.id,
@@ -74,6 +89,9 @@ class Usuario(UserMixin, db.Model):
             'nombre': self.nombre,
             'apellido': self.apellido,
             'nombre_completo': self.nombre_completo,
+            'avatar': self.avatar,
+            'avatar_url': self.get_avatar_url(),
+            'initials': self.get_initials(),
             'activo': self.activo,
             'ultimo_login': self.ultimo_login.isoformat() if self.ultimo_login else None,
             'roles': [rol.nombre for rol in self.roles],

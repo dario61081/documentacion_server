@@ -1,6 +1,7 @@
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileField, FileAllowed
 from wtforms import StringField, PasswordField, BooleanField, SubmitField, SelectMultipleField, TextAreaField
-from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
+from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError, Optional
 from wtforms.widgets import CheckboxInput, ListWidget
 from models import Usuario, Rol
 
@@ -36,6 +37,26 @@ class CambiarPasswordForm(FlaskForm):
     password_nueva2 = PasswordField('Confirmar Nueva Contraseña',
                                    validators=[DataRequired(), EqualTo('password_nueva', message='Las contraseñas deben coincidir')])
     submit = SubmitField('Cambiar Contraseña')
+
+class EditarPerfilForm(FlaskForm):
+    nombre = StringField('Nombre', validators=[DataRequired(), Length(min=2, max=100)])
+    apellido = StringField('Apellido', validators=[DataRequired(), Length(min=2, max=100)])
+    email = StringField('Email', validators=[DataRequired(), Email(), Length(max=120)])
+    avatar = FileField('Avatar', validators=[
+        FileAllowed(['jpg', 'jpeg', 'png', 'gif'], 'Solo se permiten imágenes (JPG, PNG, GIF)')
+    ])
+    eliminar_avatar = BooleanField('Eliminar avatar actual')
+    submit = SubmitField('Actualizar Perfil')
+    
+    def __init__(self, usuario_original=None, *args, **kwargs):
+        super(EditarPerfilForm, self).__init__(*args, **kwargs)
+        self.usuario_original = usuario_original
+    
+    def validate_email(self, email):
+        if self.usuario_original and email.data != self.usuario_original.email:
+            usuario = Usuario.query.filter_by(email=email.data).first()
+            if usuario:
+                raise ValidationError('El email ya está registrado.')
 
 class MultiCheckboxField(SelectMultipleField):
     widget = ListWidget(prefix_label=False)
