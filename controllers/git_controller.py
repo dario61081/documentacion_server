@@ -248,7 +248,15 @@ def create_issue_for_tarea(tarea_id):
     if not repositorio:
         flash('No hay repositorios Git activos en el proyecto.', 'warning')
         return redirect(url_for('tarea.detalle', id=tarea_id))
-    
+        
+    # Verificar que el token esté configurado
+    if repositorio.tipo == 'github' and not current_app.config.get('GITHUB_TOKEN'):
+        flash('El token de GitHub no está configurado. Por favor, configure la variable GITHUB_TOKEN.', 'error')
+        return redirect(url_for('tarea.detalle', id=tarea_id))
+    elif repositorio.tipo == 'gitea' and not current_app.config.get('GITEA_TOKEN'):
+        flash('El token de Gitea no está configurado. Por favor, configure la variable GITEA_TOKEN.', 'error')
+        return redirect(url_for('tarea.detalle', id=tarea_id))
+        
     try:
         service = GitServiceFactory.create_from_repository(repositorio)
         
