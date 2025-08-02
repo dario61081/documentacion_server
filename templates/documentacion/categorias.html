@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Categorías - Documentación - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-folder"></i> Categorías de Documentación</h2>
+    <a href="{{ url_for('documentacion.nueva_categoria') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nueva Categoría
+    </a>
+</div>
+
+<div class="row">
+    {% for categoria in categorias %}
+    {% if not categoria.categoria_padre_id %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="{{ categoria.icono }}" style="color: {{ categoria.color }}"></i>
+                    <strong>{{ categoria.nombre }}</strong>
+                    <span class="badge bg-secondary ms-2">{{ categoria.documentos|length }}</span>
+                </div>
+                <div class="btn-group btn-group-sm">
+                    <a href="{{ url_for('documentacion.index', categoria_id=categoria.id) }}" 
+                       class="btn btn-outline-primary" title="Ver documentos">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <button class="btn btn-outline-secondary" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-outline-danger" title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if categoria.descripcion %}
+                <p class="card-text text-muted">{{ categoria.descripcion }}</p>
+                {% endif %}
+                
+                <div class="mb-2">
+                    {% if categoria.proyecto %}
+                    <span class="badge bg-info">
+                        <i class="fas fa-project-diagram"></i> {{ categoria.proyecto.nombre }}
+                    </span>
+                    {% endif %}
+                    {% if not categoria.activa %}
+                    <span class="badge bg-warning">Inactiva</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Subcategorías -->
+                {% if categoria.subcategorias %}
+                <div class="mt-3">
+                    <h6 class="text-muted">Subcategorías:</h6>
+                    {% for subcategoria in categoria.subcategorias %}
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <div>
+                            <i class="{{ subcategoria.icono }}" style="color: {{ subcategoria.color }}"></i>
+                            {{ subcategoria.nombre }}
+                            <span class="badge bg-light text-dark">{{ subcategoria.documentos|length }}</span>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ url_for('documentacion.index', categoria_id=subcategoria.id) }}" 
+                               class="btn btn-outline-primary btn-sm" title="Ver documentos">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer text-muted">
+                <small>
+                    <i class="fas fa-sort-numeric-up"></i> Orden: {{ categoria.orden }}
+                    <i class="fas fa-calendar ms-2"></i> {{ categoria.fecha_creacion.strftime('%d/%m/%Y') }}
+                </small>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+
+{% if not categorias %}
+<div class="text-center py-5">
+    <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+    <h4 class="text-muted">No hay categorías creadas</h4>
+    <p class="text-muted">Las categorías ayudan a organizar la documentación por temas.</p>
+    <a href="{{ url_for('documentacion.nueva_categoria') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Crear Primera Categoría
+    </a>
+</div>
+{% endif %}
+{% endblock %}

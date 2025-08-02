@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}Documentación - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <!-- Sidebar con categorías y filtros -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-search"></i> Búsqueda</h6>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('documentacion.index') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.q.label(class="form-label") }}
+                        {{ form.q(class="form-control") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.proyecto_id.label(class="form-label") }}
+                        {{ form.proyecto_id(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.categoria_id.label(class="form-label") }}
+                        {{ form.categoria_id(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.estado.label(class="form-label") }}
+                        {{ form.estado(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.tag.label(class="form-label") }}
+                        {{ form.tag(class="form-control", placeholder="Buscar por tag") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.autor_id.label(class="form-label") }}
+                        {{ form.autor_id(class="form-select") }}
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                    <a href="{{ url_for('documentacion.index') }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">
+                        <i class="fas fa-times"></i> Limpiar
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Estadísticas</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h5 class="text-primary">{{ stats.total_documentos }}</h5>
+                            <small class="text-muted">Total</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <h5 class="text-success">{{ stats.documentos_publicados }}</h5>
+                        <small class="text-muted">Publicados</small>
+                    </div>
+                </div>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h5 class="text-info">{{ stats.mis_documentos }}</h5>
+                            <small class="text-muted">Mis docs</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <h5 class="text-warning">{{ stats.total_categorias }}</h5>
+                        <small class="text-muted">Categorías</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categorías -->
+        {% if categorias %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-folder"></i> Categorías</h6>
+            </div>
+            <div class="card-body">
+                {% for categoria in categorias %}
+                <div class="mb-2">
+                    <a href="{{ url_for('documentacion.index', categoria_id=categoria.id) }}" 
+                       class="text-decoration-none">
+                        <i class="{{ categoria.icono }}" style="color: {{ categoria.color }}"></i>
+                        {{ categoria.nombre }}
+                        <span class="badge bg-secondary">{{ categoria.documentos|length }}</span>
+                    </a>
+                    {% if categoria.subcategorias %}
+                    <div class="ms-3 mt-1">
+                        {% for subcategoria in categoria.subcategorias %}
+                        <div class="mb-1">
+                            <a href="{{ url_for('documentacion.index', categoria_id=subcategoria.id) }}" 
+                               class="text-decoration-none small">
+                                <i class="{{ subcategoria.icono }}" style="color: {{ subcategoria.color }}"></i>
+                                {{ subcategoria.nombre }}
+                                <span class="badge bg-light text-dark">{{ subcategoria.documentos|length }}</span>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Tags populares -->
+        {% if tags_populares %}
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-tags"></i> Tags Populares</h6>
+            </div>
+            <div class="card-body">
+                {% for tag in tags_populares %}
+                <a href="{{ url_for('documentacion.index', tag=tag.nombre) }}" 
+                   class="badge me-1 mb-1 text-decoration-none"
+                   style="background-color: {{ tag.color }}">
+                    {{ tag.nombre }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-9">
+        <!-- Header con acciones -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-book"></i> Documentación</h2>
+            <div>
+                {% if current_user.has_permission('documentacion.create') %}
+                <a href="{{ url_for('documentacion.nuevo_documento') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nuevo Documento
+                </a>
+                {% endif %}
+                {% if current_user.has_permission('documentacion.manage_categories') %}
+                <a href="{{ url_for('documentacion.categorias') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-folder-plus"></i> Categorías
+                </a>
+                {% endif %}
+                <a href="{{ url_for('documentacion.tags') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-tags"></i> Tags
+                </a>
+            </div>
+        </div>
+
+        <!-- Lista de documentos -->
+        {% if documentos.items %}
+        <div class="row">
+            {% for documento in documentos.items %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title">
+                                <a href="{{ url_for('documentacion.ver_documento', id=documento.id) }}" 
+                                   class="text-decoration-none">
+                                    {{ documento.titulo }}
+                                </a>
+                            </h5>
+                            <span class="badge bg-{{ 'success' if documento.estado == 'publicado' else 'warning' if documento.estado == 'borrador' else 'secondary' }}">
+                                {{ documento.estado.title() }}
+                            </span>
+                        </div>
+                        
+                        {% if documento.resumen %}
+                        <p class="card-text text-muted">{{ documento.resumen }}</p>
+                        {% endif %}
+                        
+                        <div class="mb-2">
+                            {% if documento.categoria %}
+                            <span class="badge me-1" style="background-color: {{ documento.categoria.color }}">
+                                <i class="{{ documento.categoria.icono }}"></i> {{ documento.categoria.nombre }}
+                            </span>
+                            {% endif %}
+                            {% if documento.proyecto %}
+                            <span class="badge bg-info me-1">
+                                <i class="fas fa-project-diagram"></i> {{ documento.proyecto.nombre }}
+                            </span>
+                            {% endif %}
+                            {% if not documento.es_publico %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-lock"></i> Privado
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if documento.tags %}
+                        <div class="mb-2">
+                            {% for tag in documento.tags %}
+                            <span class="badge me-1" style="background-color: {{ tag.color }}">
+                                {{ tag.nombre }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <small class="text-muted">
+                            <i class="fas fa-user"></i> {{ documento.autor.nombre_completo }}
+                            <i class="fas fa-clock ms-2"></i> {{ documento.fecha_actualizacion.strftime('%d/%m/%Y') }}
+                            {% if documento.versiones %}
+                            <i class="fas fa-code-branch ms-2"></i> v{{ documento.version }}
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{{ url_for('documentacion.ver_documento', id=documento.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                            <div>
+                                {% if documento.autor_id == current_user.id or current_user.has_permission('documentacion.edit_all') %}
+                                <a href="{{ url_for('documentacion.editar_documento', id=documento.id) }}" 
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% endif %}
+                                {% if documento.versiones %}
+                                <a href="{{ url_for('documentacion.versiones_documento', id=documento.id) }}" 
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-history"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Paginación -->
+        {% if documentos.pages > 1 %}
+        <nav aria-label="Paginación de documentos">
+            <ul class="pagination justify-content-center">
+                {% if documentos.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('documentacion.index', page=documentos.prev_num, **request.args) }}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in documentos.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != documentos.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documentacion.index', page=page_num, **request.args) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">…</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if documentos.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('documentacion.index', page=documentos.next_num, **request.args) }}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-book fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No se encontraron documentos</h4>
+            <p class="text-muted">
+                {% if request.args %}
+                Intenta ajustar los filtros de búsqueda.
+                {% else %}
+                Comienza creando tu primer documento.
+                {% endif %}
+            </p>
+            {% if current_user.has_permission('documentacion.create') %}
+            <a href="{{ url_for('documentacion.nuevo_documento') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Crear Documento
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Autocompletar para tags
+document.addEventListener('DOMContentLoaded', function() {
+    const tagInput = document.querySelector('input[name="tag"]');
+    if (tagInput) {
+        // Aquí se puede implementar autocompletar con la API
+        // {{ url_for('documentacion.api_tags_autocompletar') }}
+    }
+});
+</script>
+{% endblock %}

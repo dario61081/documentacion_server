@@ -36,7 +36,28 @@
     <!-- Sidebar -->
     <nav class="sidebar position-fixed d-none d-md-block">
         <div class="p-3">
-            <h4 class="text-white">SGP</h4>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="text-white mb-0">SGP</h4>
+                {% if current_user.is_authenticated %}
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('auth.perfil') }}">
+                                <i class="fas fa-user"></i> Mi Perfil
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.cambiar_password') }}">
+                                <i class="fas fa-key"></i> Cambiar Contraseña
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </a></li>
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
             <ul class="nav flex-column">
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('main.dashboard') }}">
@@ -73,6 +94,35 @@
                         <i class="fab fa-git-alt"></i> Git Integration
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('git.issues') }}">
+                        <i class="fas fa-bug"></i> Issues Git
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('facturacion.index') }}">
+                        <i class="fas fa-file-invoice"></i> Facturación
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('documentacion.index') }}">
+                        <i class="fas fa-book"></i> Documentación
+                    </a>
+                </li>
+                {% if current_user.is_authenticated and current_user.has_permission('usuario.view') %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.usuarios') }}">
+                        <i class="fas fa-users"></i> Usuarios
+                    </a>
+                </li>
+                {% endif %}
+                {% if current_user.is_authenticated and current_user.has_permission('rol.view') %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.roles') }}">
+                        <i class="fas fa-user-shield"></i> Roles
+                    </a>
+                </li>
+                {% endif %}
             </ul>
         </div>
     </nav>
@@ -103,6 +153,12 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('git.repositorios') }}">Git Integration</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('git.issues') }}">Issues Git</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('documentacion.index') }}">Documentación</a>
                     </li>
                 </ul>
             </div>

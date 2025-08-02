@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
-from models import db, Tarea, Proyecto
+from models import db, Tarea, Proyecto, GitIssue
 from forms.tarea_forms import TareaForm
 
 tarea_bp = Blueprint('tarea', __name__, url_prefix='/tareas')
@@ -78,6 +78,55 @@ def eliminar(id):
     db.session.commit()
     flash('Tarea eliminada exitosamente.', 'success')
     return redirect(url_for('tarea.index'))
+
+@tarea_bp.route('/crear-desde-issue', methods=['POST'])
+def crear_desde_issue():
+    """Crear una tarea desde un issue de Git"""
+    issue_id = request.form.get('issue_id', type=int)
+    proyecto_id = request.form.get('proyecto_id', type=int)
+    titulo = request.form.get('titulo', '')
+    descripcion = request.form.get('descripcion', '')
+    
+    if not issue_id or not proyecto_id:
+        flash('Datos incompletos para crear la tarea.', 'error')
+        return redirect(url_for('git.issues'))
+    
+    # Verificar que el issue existe y no tiene tarea asociada
+    issue = GitIssue.query.get_or_404(issue_id)
+    if issue.tarea_id:
+        flash('Este issue ya tiene una tarea asociada.', 'warning')
+        return redirect(url_for('git.issues'))
+    
+    # Verificar que el proyecto existe
+    proyecto = Proyecto.query.get_or_404(proyecto_id)
+    
+    try:
+        # Crear la tarea
+        tarea = Tarea(
+            titulo=titulo or issue.titulo_git,
+            descripcion=descripcion or f"Tarea creada desde issue #{issue.numero_issue}\n\n{issue.descripcion_git or ''}",
+            estado='pendiente' if issue.estado_git == 'open' else 'completada',
+            prioridad='media',  # Prioridad por defecto
+            tipo='tarea',
+            asignado_a=issue.asignado_git,
+            proyecto_id=proyecto_id
+        )
+        
+        db.session.add(tarea)
+        db.session.flush()  # Para obtener el ID de la tarea
+        
+        # Vincular el issue con la tarea
+        issue.tarea_id = tarea.id
+        
+        db.session.commit()
+        
+        flash(f'Tarea creada exitosamente desde issue #{issue.numero_issue}.', 'success')
+        return redirect(url_for('tarea.detalle', id=tarea.id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash('Error al crear la tarea desde el issue.', 'error')
+        return redirect(url_for('git.issues'))
 
 @tarea_bp.route('/api')
 def api_tareas():

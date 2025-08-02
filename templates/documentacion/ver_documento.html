@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}{{ documento.titulo }} - Documentación - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-9">
+        <!-- Header del documento -->
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a href="{{ url_for('documentacion.index') }}">Documentación</a>
+                        </li>
+                        {% if documento.categoria %}
+                        <li class="breadcrumb-item">
+                            <a href="{{ url_for('documentacion.index', categoria_id=documento.categoria.id) }}">
+                                {{ documento.categoria.nombre }}
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="breadcrumb-item active">{{ documento.titulo }}</li>
+                    </ol>
+                </nav>
+                <h1>{{ documento.titulo }}</h1>
+                <div class="mb-3">
+                    <span class="badge bg-{{ 'success' if documento.estado == 'publicado' else 'warning' if documento.estado == 'borrador' else 'secondary' }} me-2">
+                        {{ documento.estado.title() }}
+                    </span>
+                    {% if not documento.es_publico %}
+                    <span class="badge bg-warning me-2">
+                        <i class="fas fa-lock"></i> Privado
+                    </span>
+                    {% endif %}
+                    <span class="badge bg-info me-2">
+                        <i class="fas fa-code-branch"></i> v{{ documento.version }}
+                    </span>
+                </div>
+            </div>
+            <div class="btn-group">
+                {% if documento.autor_id == current_user.id or current_user.has_permission('documentacion.edit_all') %}
+                <a href="{{ url_for('documentacion.editar_documento', id=documento.id) }}" 
+                   class="btn btn-outline-primary">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                {% endif %}
+                {% if documento.versiones %}
+                <a href="{{ url_for('documentacion.versiones_documento', id=documento.id) }}" 
+                   class="btn btn-outline-info">
+                    <i class="fas fa-history"></i> Historial
+                </a>
+                {% endif %}
+                <button class="btn btn-outline-secondary" onclick="window.print()">
+                    <i class="fas fa-print"></i> Imprimir
+                </button>
+            </div>
+        </div>
+
+        <!-- Metadatos del documento -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-user"></i> <strong>Autor:</strong> {{ documento.autor.nombre_completo }}<br>
+                            <i class="fas fa-calendar-plus"></i> <strong>Creado:</strong> {{ documento.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}<br>
+                            <i class="fas fa-calendar-edit"></i> <strong>Actualizado:</strong> {{ documento.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') }}
+                        </small>
+                    </div>
+                    <div class="col-md-6">
+                        {% if documento.proyecto %}
+                        <small class="text-muted">
+                            <i class="fas fa-project-diagram"></i> <strong>Proyecto:</strong> 
+                            <a href="{{ url_for('proyecto.detalle', id=documento.proyecto.id) }}">{{ documento.proyecto.nombre }}</a>
+                        </small><br>
+                        {% endif %}
+                        {% if documento.categoria %}
+                        <small class="text-muted">
+                            <i class="{{ documento.categoria.icono }}"></i> <strong>Categoría:</strong> {{ documento.categoria.get_ruta_completa() }}
+                        </small><br>
+                        {% endif %}
+                        {% if documento.documento_padre %}
+                        <small class="text-muted">
+                            <i class="fas fa-level-up-alt"></i> <strong>Documento padre:</strong> 
+                            <a href="{{ url_for('documentacion.ver_documento', id=documento.documento_padre.id) }}">{{ documento.documento_padre.titulo }}</a>
+                        </small>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if documento.tags %}
+                <hr>
+                <div>
+                    <strong class="text-muted">Tags:</strong>
+                    {% for tag in documento.tags %}
+                    <a href="{{ url_for('documentacion.index', tag=tag.nombre) }}" 
+                       class="badge me-1 text-decoration-none"
+                       style="background-color: {{ tag.color }}">
+                        {{ tag.nombre }}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Contenido del documento -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="markdown-content">
+                    {{ documento.contenido_html | safe }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Subdocumentos -->
+        {% if documento.subdocumentos %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-sitemap"></i> Subdocumentos</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for subdoc in documento.subdocumentos %}
+                    <a href="{{ url_for('documentacion.ver_documento', id=subdoc.id) }}" 
+                       class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ subdoc.titulo }}</h6>
+                            <small class="text-muted">{{ subdoc.fecha_actualizacion.strftime('%d/%m/%Y') }}</small>
+                        </div>
+                        {% if subdoc.resumen %}
+                        <p class="mb-1 text-muted">{{ subdoc.resumen }}</p>
+                        {% endif %}
+                        <small class="text-muted">
+                            <span class="badge bg-{{ 'success' if subdoc.estado == 'publicado' else 'warning' if subdoc.estado == 'borrador' else 'secondary' }}">
+                                {{ subdoc.estado.title() }}
+                            </span>
+                        </small>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Comentarios -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-comments"></i> Comentarios ({{ documento.comentarios|length }})</h5>
+            </div>
+            <div class="card-body">
+                <!-- Formulario para nuevo comentario -->
+                <form method="POST" action="{{ url_for('documentacion.agregar_comentario', id=documento.id) }}" class="mb-4">
+                    {{ comentario_form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ comentario_form.contenido.label(class="form-label") }}
+                        {{ comentario_form.contenido(class="form-control") }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-comment"></i> Agregar Comentario
+                    </button>
+                </form>
+
+                <!-- Lista de comentarios -->
+                {% for comentario in documento.comentarios %}
+                {% if not comentario.comentario_padre_id %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>{{ comentario.usuario.nombre_completo }}</strong>
+                            <small class="text-muted">{{ comentario.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</small>
+                        </div>
+                    </div>
+                    <div class="mt-2">{{ comentario.contenido }}</div>
+                    
+                    <!-- Respuestas -->
+                    {% for respuesta in comentario.respuestas %}
+                    <div class="ms-4 mt-3 border-start ps-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ respuesta.usuario.nombre_completo }}</strong>
+                                <small class="text-muted">{{ respuesta.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</small>
+                            </div>
+                        </div>
+                        <div class="mt-2">{{ respuesta.contenido }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+                
+                {% if not documento.comentarios %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-comments fa-2x mb-2"></i>
+                    <p>No hay comentarios aún. ¡Sé el primero en comentar!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <!-- Índice del documento -->
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-list"></i> Índice</h6>
+            </div>
+            <div class="card-body">
+                <div id="toc"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.markdown-content {
+    line-height: 1.6;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.markdown-content h1 { border-bottom: 2px solid #eee; padding-bottom: 0.5rem; }
+.markdown-content h2 { border-bottom: 1px solid #eee; padding-bottom: 0.3rem; }
+
+.markdown-content pre {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    overflow-x: auto;
+}
+
+.markdown-content code {
+    background-color: #f8f9fa;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.875em;
+}
+
+.markdown-content blockquote {
+    border-left: 4px solid #007bff;
+    padding-left: 1rem;
+    margin-left: 0;
+    color: #6c757d;
+}
+
+.markdown-content table {
+    width: 100%;
+    margin-bottom: 1rem;
+    border-collapse: collapse;
+}
+
+.markdown-content table th,
+.markdown-content table td {
+    padding: 0.75rem;
+    border: 1px solid #dee2e6;
+}
+
+.markdown-content table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+
+@media print {
+    .btn-group,
+    .card:not(.card:has(.markdown-content)),
+    .col-md-3 {
+        display: none !important;
+    }
+    
+    .col-md-9 {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Generar índice automáticamente
+    const content = document.querySelector('.markdown-content');
+    const toc = document.getElementById('toc');
+    
+    if (content && toc) {
+        const headings = content.querySelectorAll('h1, h2, h3, h4, h5, h6');
+        
+        if (headings.length > 0) {
+            const tocList = document.createElement('ul');
+            tocList.className = 'list-unstyled';
+            
+            headings.forEach((heading, index) => {
+                // Agregar ID al heading si no lo tiene
+                if (!heading.id) {
+                    heading.id = 'heading-' + index;
+                }
+                
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = '#' + heading.id;
+                a.textContent = heading.textContent;
+                a.className = 'text-decoration-none';
+                
+                // Agregar indentación según el nivel
+                const level = parseInt(heading.tagName.substring(1));
+                li.style.marginLeft = (level - 1) * 15 + 'px';
+                
+                li.appendChild(a);
+                tocList.appendChild(li);
+            });
+            
+            toc.appendChild(tocList);
+        } else {
+            toc.innerHTML = '<p class="text-muted small">No hay encabezados en este documento.</p>';
+        }
+    }
+});
+</script>
+{% endblock %}

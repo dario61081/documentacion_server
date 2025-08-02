@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de Versiones - {{ documento.titulo }} - Documentación - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('documentacion.index') }}">Documentación</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('documentacion.ver_documento', id=documento.id) }}">{{ documento.titulo }}</a>
+                </li>
+                <li class="breadcrumb-item active">Historial de Versiones</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-history"></i> Historial de Versiones</h2>
+            <a href="{{ url_for('documentacion.ver_documento', id=documento.id) }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left"></i> Volver al Documento
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ documento.titulo }} - Versiones</h5>
+            </div>
+            <div class="card-body">
+                {% if documento.versiones %}
+                <div class="timeline">
+                    <!-- Versión actual -->
+                    <div class="timeline-item border-start border-primary border-3 ps-3 pb-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">
+                                    <span class="badge bg-primary me-2">v{{ documento.version }} (Actual)</span>
+                                    {{ documento.titulo }}
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-user"></i> {{ documento.autor.nombre_completo }}
+                                    <i class="fas fa-clock ms-2"></i> {{ documento.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') }}
+                                </small>
+                            </div>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('documentacion.ver_documento', id=documento.id) }}" 
+                                   class="btn btn-outline-primary">
+                                    <i class="fas fa-eye"></i> Ver
+                                </a>
+                                {% if documento.autor_id == current_user.id or current_user.has_permission('documentacion.edit_all') %}
+                                <a href="{{ url_for('documentacion.editar_documento', id=documento.id) }}" 
+                                   class="btn btn-outline-secondary">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge bg-{{ 'success' if documento.estado == 'publicado' else 'warning' if documento.estado == 'borrador' else 'secondary' }}">
+                                {{ documento.estado.title() }}
+                            </span>
+                            {% if not documento.es_publico %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-lock"></i> Privado
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Versiones anteriores -->
+                    {% for version in documento.versiones %}
+                    <div class="timeline-item border-start border-secondary border-2 ps-3 pb-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">
+                                    <span class="badge bg-secondary me-2">v{{ version.numero }}</span>
+                                    {{ version.titulo }}
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-user"></i> {{ version.usuario.nombre_completo }}
+                                    <i class="fas fa-clock ms-2"></i> {{ version.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}
+                                </small>
+                                {% if version.comentario %}
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-comment"></i> {{ version.comentario }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-info btn-sm" 
+                                        onclick="toggleVersionContent({{ version.id }})">
+                                    <i class="fas fa-eye"></i> Ver Contenido
+                                </button>
+                                <button class="btn btn-outline-warning btn-sm" 
+                                        onclick="compareVersions({{ version.numero }}, {{ documento.version }})">
+                                    <i class="fas fa-code-compare"></i> Comparar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Contenido de la versión (oculto por defecto) -->
+                        <div id="version-content-{{ version.id }}" class="mt-3" style="display: none;">
+                            <div class="card">
+                                <div class="card-header">
+                                    <small class="text-muted">Contenido de la versión {{ version.numero }}</small>
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-light p-3 rounded" style="max-height: 300px; overflow-y: auto; white-space: pre-wrap;">{{ version.contenido }}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No hay versiones anteriores</h4>
+                    <p class="text-muted">Este documento no tiene historial de versiones guardado.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para comparar versiones -->
+<div class="modal fade" id="compareModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Comparar Versiones</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Versión <span id="version-old"></span></h6>
+                        <div id="content-old" class="border rounded p-3" style="height: 400px; overflow-y: auto; background-color: #fff5f5;"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Versión <span id="version-new"></span></h6>
+                        <div id="content-new" class="border rounded p-3" style="height: 400px; overflow-y: auto; background-color: #f0fff4;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.timeline-item {
+    position: relative;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #6c757d;
+    border: 2px solid #fff;
+}
+
+.timeline-item:first-child::before {
+    background-color: #007bff;
+}
+</style>
+
+<script>
+function toggleVersionContent(versionId) {
+    const content = document.getElementById('version-content-' + versionId);
+    if (content.style.display === 'none') {
+        content.style.display = 'block';
+    } else {
+        content.style.display = 'none';
+    }
+}
+
+function compareVersions(oldVersion, newVersion) {
+    // Esta función se puede expandir para mostrar una comparación real
+    // Por ahora, solo muestra un modal básico
+    
+    document.getElementById('version-old').textContent = oldVersion;
+    document.getElementById('version-new').textContent = newVersion;
+    
+    // Aquí se podría implementar una comparación real usando librerías como diff
+    document.getElementById('content-old').innerHTML = '<p class="text-muted">Contenido de la versión ' + oldVersion + '</p>';
+    document.getElementById('content-new').innerHTML = '<p class="text-muted">Contenido de la versión ' + newVersion + '</p>';
+    
+    const modal = new bootstrap.Modal(document.getElementById('compareModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

@@ -22,6 +22,7 @@
                     <option value="en_progreso" {{ 'selected' if request.args.get('estado') == 'en_progreso' }}>En Progreso</option>
                     <option value="completada" {{ 'selected' if request.args.get('estado') == 'completada' }}>Completada</option>
                     <option value="cancelada" {{ 'selected' if request.args.get('estado') == 'cancelada' }}>Cancelada</option>
+                    <option value="facturada" {{ 'selected' if request.args.get('estado') == 'facturada' }}>Facturada</option>
                 </select>
             </div>
             <div class="col-md-3">
@@ -85,7 +86,7 @@
                                 </td>
                                 <td>{{ tarea.proyecto.nombre }}</td>
                                 <td>
-                                    <span class="badge bg-{{ 'success' if tarea.estado == 'completada' else 'primary' if tarea.estado == 'en_progreso' else 'warning' if tarea.estado == 'pendiente' else 'secondary' }}">
+                                    <span class="badge bg-{{ 'success' if tarea.estado == 'completada' else 'primary' if tarea.estado == 'en_progreso' else 'warning' if tarea.estado == 'pendiente' else 'info' if tarea.estado == 'facturada' else 'secondary' }}">
                                         {{ tarea.estado.replace('_', ' ').title() }}
                                     </span>
                                 </td>

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}{{ repositorio.nombre }} - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fab fa-{{ 'github' if repositorio.tipo == 'github' else 'git-alt' }}"></i>
+        {{ repositorio.nombre }}
+    </h1>
+    <div>
+        <a href="{{ repositorio.get_repo_url() }}" target="_blank" class="btn btn-outline-primary">
+            <i class="fas fa-external-link-alt"></i> Ver en {{ repositorio.tipo.title() }}
+        </a>
+        <a href="{{ url_for('git.editar_repositorio', id=repositorio.id) }}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+        <a href="{{ url_for('git.repositorios') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Información del Repositorio</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Nombre:</strong> {{ repositorio.nombre }}</p>
+                        <p><strong>Propietario:</strong> {{ repositorio.propietario }}</p>
+                        <p><strong>Repositorio:</strong> {{ repositorio.repositorio }}</p>
+                        <p><strong>Tipo:</strong> 
+                            <span class="badge bg-{{ 'dark' if repositorio.tipo == 'github' else 'success' }}">
+                                <i class="fab fa-{{ 'github' if repositorio.tipo == 'github' else 'git-alt' }}"></i>
+                                {{ repositorio.tipo.title() }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Proyecto:</strong> 
+                            <a href="{{ url_for('proyecto.detalle', id=repositorio.proyecto.id) }}">
+                                {{ repositorio.proyecto.nombre }}
+                            </a>
+                        </p>
+                        <p><strong>Estado:</strong> 
+                            <span class="badge bg-{{ 'success' if repositorio.activo else 'secondary' }}">
+                                {{ 'Activo' if repositorio.activo else 'Inactivo' }}
+                            </span>
+                        </p>
+                        <p><strong>Fecha de Creación:</strong> {{ repositorio.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</p>
+                        <p><strong>Última Sincronización:</strong> 
+                            {% if repositorio.fecha_ultima_sync %}
+                                {{ repositorio.fecha_ultima_sync.strftime('%d/%m/%Y %H:%M') }}
+                            {% else %}
+                                <span class="text-muted">Nunca</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                {% if repositorio.url_base %}
+                    <p><strong>URL Base:</strong> 
+                        <a href="{{ repositorio.url_base }}" target="_blank">{{ repositorio.url_base }}</a>
+                    </p>
+                {% endif %}
+                
+                <p><strong>URL del Repositorio:</strong> 
+                    <a href="{{ repositorio.get_repo_url() }}" target="_blank">
+                        {{ repositorio.get_repo_url() }}
+                        <i class="fas fa-external-link-alt"></i>
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Issues del repositorio -->
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Issues ({{ repositorio.git_issues|length }})</h5>
+                <form method="POST" action="{{ url_for('git.sync_repositorio', id=repositorio.id) }}" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-sync"></i> Sincronizar
+                    </button>
+                </form>
+            </div>
+            <div class="card-body">
+                {% if repositorio.git_issues %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Título</th>
+                                    <th>Estado</th>
+                                    <th>Asignado</th>
+                                    <th>Tarea</th>
+                                    <th>Actualizado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for issue in repositorio.git_issues %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ issue.url_issue }}" target="_blank">
+                                                #{{ issue.numero_issue }}
+                                            </a>
+                                        </td>
+                                        <td>{{ issue.titulo_git }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if issue.estado_git == 'closed' else 'warning' }}">
+                                                {{ issue.estado_git.title() }}
+                                            </span>
+                                        </td>
+                                        <td>{{ issue.asignado_git or '-' }}</td>
+                                        <td>
+                                            {% if issue.tarea %}
+                                                <a href="{{ url_for('tarea.detalle', id=issue.tarea.id) }}">
+                                                    {{ issue.tarea.titulo }}
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">Sin vincular</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ issue.fecha_actualizacion_git.strftime('%d/%m/%Y') if issue.fecha_actualizacion_git else '-' }}</td>
+                                        <td>
+                                            <a href="{{ issue.url_issue }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </a>
+                                            <form method="POST" action="{{ url_for('git.sync_issue', issue_id=issue.id) }}" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                                    <i class="fas fa-sync"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-bug fa-3x text-muted mb-3"></i>
+                        <h6>No hay issues sincronizados</h6>
+                        <p class="text-muted">Sincroniza el repositorio para obtener los issues</p>
+                        <form method="POST" action="{{ url_for('git.sync_repositorio', id=repositorio.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-sync"></i> Sincronizar Ahora
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Estadísticas</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <h3 class="text-primary">{{ repositorio.git_issues|length }}</h3>
+                    <p class="text-muted">Issues Totales</p>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h3 class="text-success">
+                        {{ repositorio.git_issues|selectattr("estado_git", "equalto", "closed")|list|length }}
+                    </h3>
+                    <p class="text-muted">Issues Cerrados</p>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h3 class="text-warning">
+                        {{ repositorio.git_issues|selectattr("estado_git", "equalto", "open")|list|length }}
+                    </h3>
+                    <p class="text-muted">Issues Abiertos</p>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h3 class="text-info">
+                        {{ repositorio.git_issues|selectattr("tarea_id", "none")|list|length }}
+                    </h3>
+                    <p class="text-muted">Sin Vincular</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <form method="POST" action="{{ url_for('git.toggle_auto_sync', id=repositorio.id) }}" class="d-grid">
+                        <button type="submit" class="btn btn-outline-{{ 'danger' if repositorio.activo else 'success' }}">
+                            <i class="fas fa-{{ 'pause' if repositorio.activo else 'play' }}"></i>
+                            {{ 'Desactivar' if repositorio.activo else 'Activar' }} Sync
+                        </button>
+                    </form>
+                    
+                    <form method="POST" action="{{ url_for('git.sync_repositorio', id=repositorio.id) }}" class="d-grid">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="fas fa-sync"></i> Sincronizar Ahora
+                        </button>
+                    </form>
+                    
+                    <a href="{{ url_for('git.webhook_config', id=repositorio.id) }}" class="btn btn-outline-info">
+                        <i class="fas fa-webhook"></i> Configurar Webhook
+                    </a>
+                    
+                    {% if repositorio.webhook_activo %}
+                    <form method="POST" action="{{ url_for('git.toggle_webhook', id=repositorio.id) }}" class="d-grid">
+                        <button type="submit" class="btn btn-outline-warning">
+                            <i class="fas fa-pause"></i> Desactivar Webhook
+                        </button>
+                    </form>
+                    
+                    <form method="POST" action="{{ url_for('git.delete_webhook_config', id=repositorio.id) }}" 
+                          class="d-grid" onsubmit="return confirm('¿Está seguro de eliminar la configuración del webhook?')">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="fas fa-trash"></i> Eliminar Webhook
+                        </button>
+                    </form>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('git.toggle_webhook', id=repositorio.id) }}" class="d-grid">
+                        <button type="submit" class="btn btn-outline-success">
+                            <i class="fas fa-play"></i> Activar Webhook
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('proyecto.detalle', id=repositorio.proyecto.id) }}" class="btn btn-outline-success">
+                        <i class="fas fa-project-diagram"></i> Ver Proyecto
+                    </a>
+                    
+                    <form method="POST" action="{{ url_for('git.eliminar_repositorio', id=repositorio.id) }}" 
+                          class="d-grid" onsubmit="return confirm('¿Está seguro de eliminar este repositorio?')">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

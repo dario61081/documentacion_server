@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">{{ title }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="git-repo-form">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                {{ form.nombre.label(class="form-label") }}
+                                {{ form.nombre(class="form-control" + (" is-invalid" if form.nombre.errors else "")) }}
+                                {% if form.nombre.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.nombre.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.proyecto_id.label(class="form-label") }}
+                                {{ form.proyecto_id(class="form-select" + (" is-invalid" if form.proyecto_id.errors else "")) }}
+                                {% if form.proyecto_id.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.proyecto_id.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.propietario.label(class="form-label") }}
+                                {{ form.propietario(class="form-control" + (" is-invalid" if form.propietario.errors else "")) }}
+                                {% if form.propietario.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.propietario.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">{{ form.propietario.description }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.repositorio.label(class="form-label") }}
+                                {{ form.repositorio(class="form-control" + (" is-invalid" if form.repositorio.errors else "")) }}
+                                {% if form.repositorio.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.repositorio.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">{{ form.repositorio.description }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.tipo.label(class="form-label") }}
+                                {{ form.tipo(class="form-select" + (" is-invalid" if form.tipo.errors else ""), id="tipo-select") }}
+                                {% if form.tipo.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.tipo.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3" id="url-base-group" style="display: none;">
+                                {{ form.url_base.label(class="form-label") }}
+                                {{ form.url_base(class="form-control" + (" is-invalid" if form.url_base.errors else "")) }}
+                                {% if form.url_base.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.url_base.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">{{ form.url_base.description }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.token_acceso.label(class="form-label") }}
+                        <div class="input-group">
+                            {{ form.token_acceso(class="form-control" + (" is-invalid" if form.token_acceso.errors else "")) }}
+                            <button type="button" class="btn btn-outline-secondary" id="test-connection-btn">
+                                <i class="fas fa-plug"></i> Probar Conexión
+                            </button>
+                        </div>
+                        {% if form.token_acceso.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.token_acceso.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">{{ form.token_acceso.description }}</div>
+                        <div id="connection-result" class="mt-2"></div>
+                    </div>
+
+                    <!-- Información de ayuda -->
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Información sobre Tokens de Acceso</h6>
+                        <ul class="mb-0">
+                            <li><strong>GitHub:</strong> Ve a Settings → Developer settings → Personal access tokens → Generate new token</li>
+                            <li><strong>Gitea:</strong> Ve a Settings → Applications → Generate New Token</li>
+                            <li>El token debe tener permisos de lectura y escritura en repositorios e issues</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('git.repositorios') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                        {{ form.submit(class="btn btn-primary", id="submit-btn") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tipoSelect = document.getElementById('tipo-select');
+    const urlBaseGroup = document.getElementById('url-base-group');
+    const testBtn = document.getElementById('test-connection-btn');
+    const connectionResult = document.getElementById('connection-result');
+    const submitBtn = document.getElementById('submit-btn');
+
+    // Mostrar/ocultar URL base según el tipo
+    function toggleUrlBase() {
+        if (tipoSelect.value === 'gitea') {
+            urlBaseGroup.style.display = 'block';
+        } else {
+            urlBaseGroup.style.display = 'none';
+        }
+    }
+
+    // Inicializar estado
+    toggleUrlBase();
+    
+    // Escuchar cambios en el tipo
+    tipoSelect.addEventListener('change', toggleUrlBase);
+
+    // Probar conexión
+    testBtn.addEventListener('click', function() {
+        const formData = new FormData(document.getElementById('git-repo-form'));
+        const data = {
+            tipo: formData.get('tipo'),
+            token: formData.get('token_acceso'),
+            url_base: formData.get('url_base')
+        };
+
+        // Validar campos requeridos
+        if (!data.tipo || !data.token) {
+            showConnectionResult('error', 'Por favor completa el tipo y token antes de probar la conexión.');
+            return;
+        }
+
+        if (data.tipo === 'gitea' && !data.url_base) {
+            showConnectionResult('error', 'La URL base es requerida para Gitea.');
+            return;
+        }
+
+        // Mostrar loading
+        testBtn.disabled = true;
+        testBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Probando...';
+        
+        fetch('{{ url_for("git.test_connection") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                showConnectionResult('success', result.message);
+                submitBtn.disabled = false;
+            } else {
+                showConnectionResult('error', result.message);
+            }
+        })
+        .catch(error => {
+            showConnectionResult('error', 'Error de conexión: ' + error.message);
+        })
+        .finally(() => {
+            testBtn.disabled = false;
+            testBtn.innerHTML = '<i class="fas fa-plug"></i> Probar Conexión';
+        });
+    });
+
+    function showConnectionResult(type, message) {
+        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+        
+        connectionResult.innerHTML = `
+            <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                <i class="fas ${icon}"></i> ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+    }
+
+    // Deshabilitar submit hasta que se pruebe la conexión (solo para nuevos repos)
+    {% if not repositorio %}
+    submitBtn.disabled = true;
+    {% endif %}
+});
+</script>
+{% endblock %}

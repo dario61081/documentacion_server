@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ title }}</h1>
+    <a href="{{ url_for('facturacion.index') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.numero_comprobante.label(class="form-label") }}
+                                {{ form.numero_comprobante(class="form-control") }}
+                                {% if form.numero_comprobante.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.numero_comprobante.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.proyecto_id.label(class="form-label") }}
+                                {{ form.proyecto_id(class="form-select") }}
+                                {% if form.proyecto_id.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.proyecto_id.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.fecha_emision.label(class="form-label") }}
+                                {{ form.fecha_emision(class="form-control") }}
+                                {% if form.fecha_emision.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.fecha_emision.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.fecha_vencimiento.label(class="form-label") }}
+                                {{ form.fecha_vencimiento(class="form-control") }}
+                                {% if form.fecha_vencimiento.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.fecha_vencimiento.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.observaciones.label(class="form-label") }}
+                        {{ form.observaciones(class="form-control", rows="4") }}
+                        {% if form.observaciones.errors %}
+                            <div class="text-danger">
+                                {% for error in form.observaciones.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('facturacion.index') }}" class="btn btn-secondary">Cancelar</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Información</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    <strong>Número de Comprobante:</strong> Debe ser único en el sistema.
+                </p>
+                <p class="card-text">
+                    <strong>Fecha de Vencimiento:</strong> Opcional. Si no se especifica, se puede configurar posteriormente.
+                </p>
+                <p class="card-text">
+                    <strong>Proyecto:</strong> Seleccione el proyecto al cual pertenece esta factura.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

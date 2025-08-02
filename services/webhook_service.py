@@ -190,7 +190,7 @@ class GitWebhookService:
         git_issue.estado_git = issue_data['state']
         git_issue.asignado_git = issue_data['assignee']['login'] if issue_data.get('assignee') else None
         git_issue.fecha_actualizacion_git = self._parse_webhook_datetime(issue_data['updated_at'])
-        git_issue.fecha_sincronizacion = datetime.utcnow()
+        git_issue.fecha_ultima_sync = datetime.utcnow()
         
         # Actualizar etiquetas
         labels = [label['name'] for label in issue_data.get('labels', [])]
@@ -235,7 +235,7 @@ class GitWebhookService:
             if git_issue:
                 # Marcar como eliminado en lugar de eliminar físicamente
                 git_issue.estado_git = 'deleted'
-                git_issue.fecha_sincronizacion = datetime.utcnow()
+                git_issue.fecha_ultima_sync = datetime.utcnow()
                 
                 # Opcional: actualizar tarea asociada
                 if git_issue.tarea_id:
@@ -312,13 +312,48 @@ class GitWebhookService:
         webhook_url = self.register_webhook_url(repo)
         
         config = {
+            'webhook_url': webhook_url,
             'url': webhook_url,
             'content_type': 'application/json',
+            'webhook_secret': current_app.config.get('GIT_WEBHOOK_SECRET'),
             'secret': current_app.config.get('GIT_WEBHOOK_SECRET'),
-            'events': ['issues', 'push', 'pull_request']
+            'events': ['issues', 'push', 'pull_request'],
+            'webhook_active': getattr(repo, 'webhook_activo', False),
+            'auto_create_tasks': current_app.config.get('GIT_AUTO_CREATE_TASKS', False),
+            'sync_states': current_app.config.get('GIT_SYNC_STATES', True),
+            'last_webhook_received': getattr(repo, 'fecha_ultimo_webhook', None)
         }
         
         if repo.tipo == 'github':
             config['insecure_ssl'] = '0'  # GitHub específico
         
         return config
+    
+    def update_webhook_config(self, repo: GitRepository, config_data: Dict) -> bool:
+        """Actualiza la configuración de webhook para un repositorio"""
+        try:
+            # Actualizar configuración en el repositorio
+            if hasattr(repo, 'webhook_activo'):
+                repo.webhook_activo = config_data.get('webhook_active', True)
+            
+            # Actualizar configuración global si se proporciona
+            if 'webhook_secret' in config_data and config_data['webhook_secret']:
+                # Nota: En un entorno real, esto debería guardarse de forma más segura
+                current_app.config['GIT_WEBHOOK_SECRET'] = config_data['webhook_secret']
+            
+            if 'auto_create_tasks' in config_data:
+                current_app.config['GIT_AUTO_CREATE_TASKS'] = config_data['auto_create_tasks']
+            
+            if 'sync_states' in config_data:
+                current_app.config['GIT_SYNC_STATES'] = config_data['sync_states']
+            
+            # Guardar cambios en la base de datos
+            db.session.commit()
+            
+            current_app.logger.info(f'Webhook config updated for repo {repo.id}')
+            return True
+            
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f'Error updating webhook config: {e}')
+            return False

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Usuarios - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Gestión de Usuarios</h1>
+    {% if current_user.has_permission('usuario.create') %}
+        <a href="{{ url_for('usuario.nuevo') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Usuario
+        </a>
+    {% endif %}
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="activo" class="form-label">Estado</label>
+                <select name="activo" id="activo" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="true" {{ 'selected' if request.args.get('activo') == 'true' }}>Activos</option>
+                    <option value="false" {{ 'selected' if request.args.get('activo') == 'false' }}>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="rol" class="form-label">Rol</label>
+                <select name="rol" id="rol" class="form-select">
+                    <option value="">Todos los roles</option>
+                    {% for rol in roles %}
+                        <option value="{{ rol.nombre }}" {{ 'selected' if request.args.get('rol') == rol.nombre }}>
+                            {{ rol.nombre.title() }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if usuarios.items %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Nombre Completo</th>
+                            <th>Email</th>
+                            <th>Roles</th>
+                            <th>Estado</th>
+                            <th>Último Login</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios.items %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('auth.usuario_detalle', id=usuario.id) }}">
+                                        <strong>{{ usuario.username }}</strong>
+                                    </a>
+                                </td>
+                                <td>{{ usuario.nombre_completo }}</td>
+                                <td>{{ usuario.email }}</td>
+                                <td>
+                                    {% for rol in usuario.roles %}
+                                        <span class="badge bg-{{ 'danger' if rol.nombre == 'admin' else 'primary' if rol.nombre == 'manager' else 'secondary' }} me-1">
+                                            {{ rol.nombre }}
+                                        </span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if usuario.activo else 'secondary' }}">
+                                        {{ 'Activo' if usuario.activo else 'Inactivo' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if usuario.ultimo_login %}
+                                        {{ usuario.ultimo_login.strftime('%d/%m/%Y %H:%M') }}
+                                    {% else %}
+                                        <span class="text-muted">Nunca</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        {% if current_user.has_permission('usuario.edit') %}
+                                            <a href="{{ url_for('usuario.editar', id=usuario.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            
+                                            {% if usuario.id != current_user.id %}
+                                                <form method="POST" action="{{ url_for('usuario.toggle_activo', id=usuario.id) }}" 
+                                                      class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-outline-{{ 'warning' if usuario.activo else 'success' }}"
+                                                            title="{{ 'Desactivar' if usuario.activo else 'Activar' }}">
+                                                        <i class="fas fa-{{ 'pause' if usuario.activo else 'play' }}"></i>
+                                                    </button>
+                                                </form>
+                                                
+                                                <form method="POST" action="{{ url_for('usuario.reset_password', id=usuario.id) }}" 
+                                                      class="d-inline" onsubmit="return confirm('¿Resetear contraseña?')">
+                                                    <button type="submit" class="btn btn-sm btn-outline-info" title="Resetear Contraseña">
+                                                        <i class="fas fa-key"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        {% endif %}
+                                        
+                                        {% if current_user.has_permission('usuario.delete') and usuario.id != current_user.id %}
+                                            <form method="POST" action="{{ url_for('usuario.eliminar', id=usuario.id) }}" 
+                                                  class="d-inline" onsubmit="return confirm('¿Está seguro de eliminar este usuario?')">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            {% if usuarios.pages > 1 %}
+                <nav aria-label="Paginación de usuarios">
+                    <ul class="pagination justify-content-center">
+                        {% if usuarios.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('auth.usuarios', page=usuarios.prev_num) }}">Anterior</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in usuarios.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != usuarios.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('auth.usuarios', page=page_num) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if usuarios.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('auth.usuarios', page=usuarios.next_num) }}">Siguiente</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                <h5>No hay usuarios registrados</h5>
+                <p class="text-muted">Comience creando el primer usuario</p>
+                {% if current_user.has_permission('usuario.create') %}
+                    <a href="{{ url_for('usuario.nuevo') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nuevo Usuario
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

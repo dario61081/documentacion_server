@@ -7,7 +7,7 @@ class Tarea(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(200), nullable=False)
     descripcion = db.Column(db.Text)
-    estado = db.Column(db.String(20), default='pendiente')  # pendiente, en_progreso, completada, cancelada
+    estado = db.Column(db.String(20), default='pendiente')  # pendiente, en_progreso, completada, cancelada, facturada
     prioridad = db.Column(db.String(10), default='media')  # baja, media, alta, critica
     tipo = db.Column(db.String(20), default='tarea')  # tarea, bug, mejora, historia
     asignado_a = db.Column(db.String(100))  # Nombre del responsable
@@ -17,6 +17,9 @@ class Tarea(db.Model):
     fecha_fin_estimada = db.Column(db.Date)
     fecha_fin_real = db.Column(db.Date)
     comentarios = db.Column(db.Text)
+    # Campos de facturación
+    facturada = db.Column(db.Boolean, default=False)
+    numero_comprobante_factura = db.Column(db.String(50))
     fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow)
     fecha_actualizacion = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     

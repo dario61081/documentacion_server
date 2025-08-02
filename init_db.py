@@ -283,8 +283,8 @@ def create_git_repositories():
     db.session.add_all(issues)
     
     # Actualizar fechas de sincronización
-    repo_github.ultima_sincronizacion = datetime.now() - timedelta(hours=2)
-    repo_gitea.ultima_sincronizacion = datetime.now() - timedelta(hours=1)
+    repo_github.fecha_ultima_sync = datetime.now() - timedelta(hours=2)
+    repo_gitea.fecha_ultima_sync = datetime.now() - timedelta(hours=1)
     
     db.session.commit()
     print(f"✅ Creados 2 repositorios Git con 3 issues de ejemplo")

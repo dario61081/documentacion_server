@@ -107,7 +107,7 @@ class GitSyncScheduler:
                 quince_minutos_atras = datetime.utcnow() - timedelta(minutes=15)
                 repos_activos = GitRepository.query.filter(
                     GitRepository.activo == True,
-                    GitRepository.ultima_sincronizacion < quince_minutos_atras
+                    GitRepository.fecha_ultima_sync < quince_minutos_atras
                 ).limit(5).all()  # Limitar a 5 para no sobrecargar
                 
                 if repos_activos:

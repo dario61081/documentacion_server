@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Calculadora de Facturación - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Calculadora de Facturación</h1>
+    <a href="{{ url_for('facturacion.index') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Calcular Precios Unitarios</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('facturacion.calcular_precios') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.precio_total_proyecto.label(class="form-label") }}
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            {{ form.precio_total_proyecto(class="form-control", placeholder="Ej: 50000") }}
+                        </div>
+                        {% if form.precio_total_proyecto.errors %}
+                            <div class="text-danger">
+                                {% for error in form.precio_total_proyecto.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Precio total acordado para el proyecto completo</div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6>Para Facturación por Tiempo</h6>
+                    <div class="mb-3">
+                        {{ form.horas_totales.label(class="form-label") }}
+                        <div class="input-group">
+                            {{ form.horas_totales(class="form-control", placeholder="Ej: 200") }}
+                            <span class="input-group-text">horas</span>
+                        </div>
+                        {% if form.horas_totales.errors %}
+                            <div class="text-danger">
+                                {% for error in form.horas_totales.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Estimación total de horas para el proyecto</div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6>Para Facturación por Objetivo</h6>
+                    <div class="mb-3">
+                        {{ form.tareas_totales.label(class="form-label") }}
+                        <div class="input-group">
+                            {{ form.tareas_totales(class="form-control", placeholder="Ej: 25") }}
+                            <span class="input-group-text">tareas</span>
+                        </div>
+                        {% if form.tareas_totales.errors %}
+                            <div class="text-danger">
+                                {% for error in form.tareas_totales.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Número estimado total de tareas del proyecto</div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        {% if precio_por_hora or precio_por_tarea %}
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">Resultados del Cálculo</h5>
+                </div>
+                <div class="card-body">
+                    {% if precio_por_hora %}
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-clock"></i> Precio por Hora</h6>
+                            <h4 class="mb-0">${{ "%.2f"|format(precio_por_hora) }} / hora</h4>
+                            <small class="text-muted">
+                                Basado en ${{ "%.2f"|format(form.precio_total_proyecto.data) }} ÷ {{ form.horas_totales.data }} horas
+                            </small>
+                        </div>
+                    {% endif %}
+                    
+                    {% if precio_por_tarea %}
+                        <div class="alert alert-success">
+                            <h6><i class="fas fa-tasks"></i> Precio por Tarea</h6>
+                            <h4 class="mb-0">${{ "%.2f"|format(precio_por_tarea) }} / tarea</h4>
+                            <small class="text-muted">
+                                Basado en ${{ "%.2f"|format(form.precio_total_proyecto.data) }} ÷ {{ form.tareas_totales.data }} tareas
+                            </small>
+                        </div>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('facturacion.seleccionar_tareas') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-right"></i> Usar para Facturar Tareas
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary" onclick="copyToClipboard()">
+                            <i class="fas fa-copy"></i> Copiar Resultados
+                        </button>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Instrucciones</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> ¿Cómo usar la calculadora?</h6>
+                        <ol>
+                            <li><strong>Precio Total del Proyecto:</strong> Ingrese el monto total acordado con el cliente</li>
+                            <li><strong>Para facturación por tiempo:</strong> Ingrese las horas estimadas totales</li>
+                            <li><strong>Para facturación por objetivo:</strong> Ingrese el número total de tareas estimadas</li>
+                            <li>Haga clic en "Calcular" para obtener los precios unitarios</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Consideraciones</h6>
+                        <ul class="mb-0">
+                            <li>Los precios calculados son estimaciones base</li>
+                            <li>Considere ajustar según la complejidad de cada tarea</li>
+                            <li>Puede usar diferentes precios para diferentes tipos de tareas</li>
+                            <li>Los impuestos se calculan automáticamente al crear la factura</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Ejemplos de Uso</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <h6>Proyecto de $50,000</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>200 horas estimadas:</strong> $250/hora</li>
+                            <li><strong>25 tareas estimadas:</strong> $2,000/tarea</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Proyecto de $20,000</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>100 horas estimadas:</strong> $200/hora</li>
+                            <li><strong>15 tareas estimadas:</strong> $1,333/tarea</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard() {
+    let text = "Resultados de Calculadora de Facturación:\n";
+    {% if precio_por_hora %}
+        text += "Precio por Hora: ${{ "%.2f"|format(precio_por_hora) }}\n";
+    {% endif %}
+    {% if precio_por_tarea %}
+        text += "Precio por Tarea: ${{ "%.2f"|format(precio_por_tarea) }}\n";
+    {% endif %}
+    
+    navigator.clipboard.writeText(text).then(function() {
+        alert('Resultados copiados al portapapeles');
+    });
+}
+</script>
+{% endblock %}

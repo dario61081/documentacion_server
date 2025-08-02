@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Seleccionar Tareas para Facturar - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Seleccionar Tareas para Facturar</h1>
+    <a href="{{ url_for('facturacion.index') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Configuración de Facturación</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.proyecto_id.label(class="form-label") }}
+                        {{ form.proyecto_id(class="form-select") }}
+                        {% if form.proyecto_id.errors %}
+                            <div class="text-danger">
+                                {% for error in form.proyecto_id.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.tipo_facturacion.label(class="form-label") }}
+                        {{ form.tipo_facturacion(class="form-select") }}
+                        {% if form.tipo_facturacion.errors %}
+                            <div class="text-danger">
+                                {% for error in form.tipo_facturacion.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <strong>Por Tiempo:</strong> Se factura según las horas trabajadas<br>
+                            <strong>Por Objetivo:</strong> Se factura por tarea completada
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.precio_unitario.label(class="form-label") }}
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            {{ form.precio_unitario(class="form-control") }}
+                        </div>
+                        {% if form.precio_unitario.errors %}
+                            <div class="text-danger">
+                                {% for error in form.precio_unitario.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <div class="text-center">
+                    <a href="{{ url_for('facturacion.calculadora') }}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-calculator"></i> Usar Calculadora
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        {% if tareas_disponibles %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Tareas Disponibles para Facturar</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('facturacion.crear_desde_tareas') }}" id="facturarForm">
+                        <input type="hidden" name="proyecto_id" value="{{ request.form.get('proyecto_id') }}">
+                        <input type="hidden" name="tipo_facturacion" value="{{ request.form.get('tipo_facturacion') }}">
+                        <input type="hidden" name="precio_unitario" value="{{ request.form.get('precio_unitario') }}">
+                        
+                        <div class="mb-3">
+                            <label for="numero_comprobante" class="form-label">Número de Comprobante</label>
+                            <input type="text" name="numero_comprobante" id="numero_comprobante" class="form-control" required>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAll" class="form-check-input">
+                                        </th>
+                                        <th>Tarea</th>
+                                        <th>Tipo</th>
+                                        <th>Prioridad</th>
+                                        <th>Horas Trabajadas</th>
+                                        <th>Asignado a</th>
+                                        <th>Fecha Fin</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for tarea in tareas_disponibles %}
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" name="tareas_seleccionadas" value="{{ tarea.id }}" class="form-check-input tarea-checkbox">
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('tarea.detalle', id=tarea.id) }}" target="_blank">
+                                                    {{ tarea.titulo }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ 'danger' if tarea.tipo == 'bug' else 'success' if tarea.tipo == 'mejora' else 'primary' }}">
+                                                    {{ tarea.tipo.title() }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ 'danger' if tarea.prioridad == 'critica' else 'warning' if tarea.prioridad == 'alta' else 'info' if tarea.prioridad == 'media' else 'secondary' }}">
+                                                    {{ tarea.prioridad.title() }}
+                                                </span>
+                                            </td>
+                                            <td>{{ tarea.horas_trabajadas or 0 }} hrs</td>
+                                            <td>{{ tarea.asignado_a or '-' }}</td>
+                                            <td>{{ tarea.fecha_fin_real.strftime('%d/%m/%Y') if tarea.fecha_fin_real else '-' }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span id="selectedCount">0</span> tareas seleccionadas
+                            </div>
+                            <button type="submit" class="btn btn-success" id="facturarBtn" disabled>
+                                <i class="fas fa-file-invoice"></i> Crear Factura
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% elif request.method == 'POST' %}
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h5>No hay tareas disponibles</h5>
+                    <p class="text-muted">No se encontraron tareas completadas sin facturar en el proyecto seleccionado.</p>
+                </div>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-arrow-left fa-3x text-muted mb-3"></i>
+                    <h5>Seleccione un proyecto</h5>
+                    <p class="text-muted">Configure los parámetros de facturación para ver las tareas disponibles.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const tareaCheckboxes = document.querySelectorAll('.tarea-checkbox');
+    const selectedCountSpan = document.getElementById('selectedCount');
+    const facturarBtn = document.getElementById('facturarBtn');
+    
+    function updateSelectedCount() {
+        const selectedCount = document.querySelectorAll('.tarea-checkbox:checked').length;
+        selectedCountSpan.textContent = selectedCount;
+        facturarBtn.disabled = selectedCount === 0;
+    }
+    
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            tareaCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+            updateSelectedCount();
+        });
+    }
+    
+    tareaCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateSelectedCount);
+    });
+    
+    updateSelectedCount();
+});
+</script>
+{% endblock %}

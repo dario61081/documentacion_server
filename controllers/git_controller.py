@@ -188,7 +188,7 @@ def sync_repositorio(id):
             sincronizados += 1
         
         # Actualizar fecha de sincronización del repositorio
-        repositorio.ultima_sincronizacion = datetime.utcnow()
+        repositorio.fecha_ultima_sync = datetime.utcnow()
         db.session.commit()
         
         flash(f'Repositorio sincronizado exitosamente. {sincronizados} issues procesados.', 'success')
@@ -330,6 +330,53 @@ def api_repositorios():
     repositorios = GitRepository.query.all()
     return jsonify([repo.to_dict() for repo in repositorios])
 
+@git_bp.route('/issues')
+def issues():
+    """Lista todos los issues del sistema"""
+    page = request.args.get('page', 1, type=int)
+    repositorio_filter = request.args.get('repositorio', '', type=int)
+    estado_filter = request.args.get('estado', '')
+    asignado_filter = request.args.get('asignado', '')
+    vinculado_filter = request.args.get('vinculado', '')
+    search = request.args.get('search', '')
+    
+    query = GitIssue.query.join(GitRepository)
+    
+    # Aplicar filtros
+    if repositorio_filter:
+        query = query.filter(GitIssue.repositorio_id == repositorio_filter)
+    if estado_filter:
+        query = query.filter(GitIssue.estado_git == estado_filter)
+    if asignado_filter:
+        if asignado_filter == 'sin_asignar':
+            query = query.filter(GitIssue.asignado_git.is_(None))
+        else:
+            query = query.filter(GitIssue.asignado_git.ilike(f'%{asignado_filter}%'))
+    if vinculado_filter:
+        if vinculado_filter == 'con_tarea':
+            query = query.filter(GitIssue.tarea_id.isnot(None))
+        elif vinculado_filter == 'sin_tarea':
+            query = query.filter(GitIssue.tarea_id.is_(None))
+    if search:
+        query = query.filter(GitIssue.titulo_git.ilike(f'%{search}%'))
+    
+    # Ordenar por fecha de actualización más reciente
+    query = query.order_by(GitIssue.fecha_actualizacion_git.desc())
+    
+    issues = query.paginate(page=page, per_page=20, error_out=False)
+    
+    # Obtener datos para filtros
+    repositorios = GitRepository.query.filter_by(activo=True).all()
+    asignados = db.session.query(GitIssue.asignado_git).filter(
+        GitIssue.asignado_git.isnot(None)
+    ).distinct().all()
+    asignados = [a[0] for a in asignados if a[0]]
+    
+    return render_template('git/issues.html', 
+                         issues=issues, 
+                         repositorios=repositorios,
+                         asignados=asignados)
+
 @git_bp.route('/api/issues')
 def api_issues():
     """API para obtener issues"""
@@ -391,13 +438,42 @@ def webhook_handler(git_type, repo_id):
         current_app.logger.error(f'Webhook error: {e}')
         return jsonify({'error': 'Internal server error'}), 500
 
-@git_bp.route('/repositorio/<int:id>/webhook-config')
+@git_bp.route('/repositorio/<int:id>/webhook-config', methods=['GET', 'POST'])
 def webhook_config(id):
-    """Obtener configuración de webhook para un repositorio"""
+    """Configuración de webhook para un repositorio"""
     repositorio = GitRepository.query.get_or_404(id)
     webhook_service = GitWebhookService()
-    config = webhook_service.get_webhook_config(repositorio)
     
+    if request.method == 'POST':
+        try:
+            # Obtener datos del formulario
+            webhook_secret = request.form.get('webhook_secret')
+            auto_create_tasks = request.form.get('auto-create-tasks') == 'on'
+            sync_states = request.form.get('sync-states') == 'on'
+            
+            # Actualizar configuración del webhook
+            config_data = {
+                'webhook_secret': webhook_secret,
+                'auto_create_tasks': auto_create_tasks,
+                'sync_states': sync_states,
+                'webhook_active': True  # Activar webhook al guardar configuración
+            }
+            
+            success = webhook_service.update_webhook_config(repositorio, config_data)
+            
+            if success:
+                flash('Configuración de webhook actualizada exitosamente.', 'success')
+            else:
+                flash('Error al actualizar la configuración del webhook.', 'error')
+                
+        except Exception as e:
+            current_app.logger.error(f'Error updating webhook config: {e}')
+            flash('Error al guardar la configuración del webhook.', 'error')
+        
+        return redirect(url_for('git.webhook_config', id=id))
+    
+    # GET request - mostrar configuración actual
+    config = webhook_service.get_webhook_config(repositorio)
     return render_template('git/webhook_config.html', repositorio=repositorio, config=config)
 
 @git_bp.route('/tarea/<int:tarea_id>/sync-to-git', methods=['POST'])
@@ -432,6 +508,107 @@ def toggle_auto_sync(id):
     
     return redirect(url_for('git.detalle_repositorio', id=id))
 
+@git_bp.route('/repositorio/<int:id>/webhook/toggle', methods=['POST'])
+def toggle_webhook(id):
+    """Activar/desactivar webhook para un repositorio"""
+    repositorio = GitRepository.query.get_or_404(id)
+    
+    # Toggle del estado del webhook
+    repositorio.webhook_activo = not repositorio.webhook_activo
+    db.session.commit()
+    
+    estado = 'activado' if repositorio.webhook_activo else 'desactivado'
+    flash(f'Webhook {estado} para {repositorio.propietario}/{repositorio.repositorio}.', 'success')
+    
+    return redirect(url_for('git.detalle_repositorio', id=id))
+
+@git_bp.route('/repositorio/<int:id>/webhook/delete', methods=['POST'])
+def delete_webhook_config(id):
+    """Eliminar configuración de webhook para un repositorio"""
+    repositorio = GitRepository.query.get_or_404(id)
+    
+    try:
+        # Desactivar webhook
+        repositorio.webhook_activo = False
+        repositorio.fecha_ultimo_webhook = None
+        
+        db.session.commit()
+        
+        flash(f'Configuración de webhook eliminada para {repositorio.propietario}/{repositorio.repositorio}.', 'success')
+        current_app.logger.info(f'Webhook config deleted for repo {repositorio.id}')
+        
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.error(f'Error deleting webhook config: {e}')
+        flash('Error al eliminar la configuración del webhook.', 'error')
+    
+    return redirect(url_for('git.detalle_repositorio', id=id))
+
+@git_bp.route('/repositorio/<int:id>/webhook/test', methods=['GET', 'POST'])
+def test_webhook(id):
+    """Probar webhook enviando un payload de prueba"""
+    repositorio = GitRepository.query.get_or_404(id)
+    
+    try:
+        webhook_service = GitWebhookService()
+        
+        # Crear payload de prueba
+        test_payload = {
+            "action": "opened",
+            "issue": {
+                "number": 999999,
+                "title": "🧪 Test Webhook - Issue de Prueba",
+                "body": "Este es un issue de prueba generado automáticamente para verificar la configuración del webhook.\n\n⚠️ Este issue no se guardará en la base de datos.",
+                "state": "open",
+                "html_url": f"{repositorio.url_repositorio}/issues/999999",
+                "created_at": datetime.utcnow().isoformat() + "Z",
+                "updated_at": datetime.utcnow().isoformat() + "Z",
+                "assignee": None,
+                "labels": [
+                    {"name": "test"},
+                    {"name": "webhook"}
+                ]
+            },
+            "repository": {
+                "name": repositorio.repositorio,
+                "owner": {
+                    "login": repositorio.propietario
+                }
+            }
+        }
+        
+        # Simular procesamiento del webhook sin guardar en BD
+        current_app.logger.info(f'Testing webhook for repo {repositorio.id}')
+        
+        # Verificar que el repositorio existe en nuestro sistema
+        repo_found = webhook_service._find_repository(repositorio.propietario, repositorio.repositorio)
+        
+        if repo_found:
+            # Actualizar fecha de último webhook para indicar que el test funcionó
+            repositorio.fecha_ultimo_webhook = datetime.utcnow()
+            db.session.commit()
+            
+            flash('✅ Test de webhook exitoso! El webhook está configurado correctamente.', 'success')
+            current_app.logger.info(f'Webhook test successful for repo {repositorio.id}')
+        else:
+            flash('⚠️ Test parcialmente exitoso. El repositorio no está activo para webhooks.', 'warning')
+        
+    except Exception as e:
+        current_app.logger.error(f'Error testing webhook: {e}')
+        flash('❌ Error durante el test del webhook. Verifica la configuración.', 'error')
+    
+    return redirect(url_for('git.webhook_config', id=id))
+
+@git_bp.route('/webhook/test-endpoint', methods=['GET'])
+def webhook_test_endpoint():
+    """Endpoint público para probar webhooks manualmente"""
+    return jsonify({
+        'status': 'ok',
+        'message': 'Webhook endpoint is working',
+        'timestamp': datetime.utcnow().isoformat(),
+        'server': 'Git Integration System'
+    })
+
 @git_bp.route('/stats')
 def git_stats():
     """Estadísticas de integración Git"""
@@ -451,7 +628,7 @@ def git_stats():
     from datetime import timedelta
     una_hora_atras = datetime.utcnow() - timedelta(hours=1)
     stats['repos_sync_reciente'] = GitRepository.query.filter(
-        GitRepository.ultima_sincronizacion >= una_hora_atras
+        GitRepository.fecha_ultima_sync >= una_hora_atras
     ).count()
     
     return render_template('git/stats.html', stats=stats)

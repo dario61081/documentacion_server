@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Facturación - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Facturación</h1>
+    <div>
+        <a href="{{ url_for('facturacion.calculadora') }}" class="btn btn-info me-2">
+            <i class="fas fa-calculator"></i> Calculadora
+        </a>
+        <a href="{{ url_for('facturacion.seleccionar_tareas') }}" class="btn btn-success me-2">
+            <i class="fas fa-tasks"></i> Facturar Tareas
+        </a>
+        <a href="{{ url_for('facturacion.nueva') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nueva Factura
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="estado" class="form-label">Estado</label>
+                <select name="estado" id="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="pendiente" {{ 'selected' if request.args.get('estado') == 'pendiente' }}>Pendiente</option>
+                    <option value="pagada" {{ 'selected' if request.args.get('estado') == 'pagada' }}>Pagada</option>
+                    <option value="vencida" {{ 'selected' if request.args.get('estado') == 'vencida' }}>Vencida</option>
+                    <option value="cancelada" {{ 'selected' if request.args.get('estado') == 'cancelada' }}>Cancelada</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="proyecto" class="form-label">Proyecto</label>
+                <select name="proyecto" id="proyecto" class="form-select">
+                    <option value="">Todos los proyectos</option>
+                    {% for proyecto in proyectos %}
+                        <option value="{{ proyecto.id }}" {{ 'selected' if request.args.get('proyecto', type=int) == proyecto.id }}>
+                            {{ proyecto.empresa.nombre }} - {{ proyecto.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if facturas.items %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Comprobante</th>
+                            <th>Proyecto</th>
+                            <th>Fecha Emisión</th>
+                            <th>Fecha Vencimiento</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for factura in facturas.items %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('facturacion.detalle', id=factura.id) }}">
+                                        {{ factura.numero_comprobante }}
+                                    </a>
+                                </td>
+                                <td>{{ factura.proyecto.empresa.nombre }} - {{ factura.proyecto.nombre }}</td>
+                                <td>{{ factura.fecha_emision.strftime('%d/%m/%Y') if factura.fecha_emision else '-' }}</td>
+                                <td>{{ factura.fecha_vencimiento.strftime('%d/%m/%Y') if factura.fecha_vencimiento else '-' }}</td>
+                                <td>${{ "%.2f"|format(factura.total) }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if factura.estado == 'pagada' else 'warning' if factura.estado == 'pendiente' else 'danger' if factura.estado == 'vencida' else 'secondary' }}">
+                                        {{ factura.estado.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('facturacion.editar', id=factura.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('facturacion.eliminar', id=factura.id) }}" 
+                                          class="d-inline" onsubmit="return confirm('¿Está seguro?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            {% if facturas.pages > 1 %}
+                <nav aria-label="Paginación de facturas">
+                    <ul class="pagination justify-content-center">
+                        {% if facturas.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('facturacion.index', page=facturas.prev_num) }}">Anterior</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in facturas.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != facturas.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('facturacion.index', page=page_num) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if facturas.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('facturacion.index', page=facturas.next_num) }}">Siguiente</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-file-invoice fa-3x text-muted mb-3"></i>
+                <h5>No hay facturas registradas</h5>
+                <p class="text-muted">Comience creando su primera factura</p>
+                <a href="{{ url_for('facturacion.nueva') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nueva Factura
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

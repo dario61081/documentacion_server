@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Perfil - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Mi Perfil</h1>
+    <a href="{{ url_for('auth.cambiar_password') }}" class="btn btn-outline-primary">
+        <i class="fas fa-key"></i> Cambiar Contraseña
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Información Personal</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Usuario:</strong> {{ usuario.username }}</p>
+                        <p><strong>Nombre:</strong> {{ usuario.nombre }}</p>
+                        <p><strong>Apellido:</strong> {{ usuario.apellido }}</p>
+                        <p><strong>Email:</strong> {{ usuario.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Estado:</strong> 
+                            <span class="badge bg-{{ 'success' if usuario.activo else 'secondary' }}">
+                                {{ 'Activo' if usuario.activo else 'Inactivo' }}
+                            </span>
+                        </p>
+                        <p><strong>Último Login:</strong> 
+                            {% if usuario.ultimo_login %}
+                                {{ usuario.ultimo_login.strftime('%d/%m/%Y %H:%M') }}
+                            {% else %}
+                                <span class="text-muted">Nunca</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Miembro desde:</strong> {{ usuario.fecha_creacion.strftime('%d/%m/%Y') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Roles Asignados</h5>
+            </div>
+            <div class="card-body">
+                {% if usuario.roles %}
+                    {% for rol in usuario.roles %}
+                        <div class="mb-2">
+                            <span class="badge bg-{{ 'danger' if rol.nombre == 'admin' else 'primary' if rol.nombre == 'manager' else 'secondary' }} me-2">
+                                {{ rol.nombre.title() }}
+                            </span>
+                            {% if rol.descripcion %}
+                                <small class="text-muted">{{ rol.descripcion }}</small>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No tiene roles asignados</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Permisos</h5>
+            </div>
+            <div class="card-body">
+                {% set permisos = usuario.get_permissions() %}
+                {% if permisos %}
+                    <div class="row">
+                        {% for permiso in permisos %}
+                            <div class="col-12 mb-1">
+                                <small class="badge bg-light text-dark">{{ permiso }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No tiene permisos específicos</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

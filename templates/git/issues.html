@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}Issues Git - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-bug"></i>
+        Issues Git
+    </h1>
+    <div>
+        <a href="{{ url_for('git.git_stats') }}" class="btn btn-outline-info">
+            <i class="fas fa-chart-bar"></i> Estadísticas
+        </a>
+        <a href="{{ url_for('git.repositorios') }}" class="btn btn-secondary">
+            <i class="fab fa-git-alt"></i> Repositorios
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label for="search" class="form-label">Buscar</label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       value="{{ request.args.get('search', '') }}" 
+                       placeholder="Buscar en títulos...">
+            </div>
+            <div class="col-md-2">
+                <label for="repositorio" class="form-label">Repositorio</label>
+                <select class="form-select" id="repositorio" name="repositorio">
+                    <option value="">Todos</option>
+                    {% for repo in repositorios %}
+                        <option value="{{ repo.id }}" 
+                                {% if request.args.get('repositorio', '', type=int) == repo.id %}selected{% endif %}>
+                            {{ repo.propietario }}/{{ repo.repositorio }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="estado" class="form-label">Estado</label>
+                <select class="form-select" id="estado" name="estado">
+                    <option value="">Todos</option>
+                    <option value="open" {% if request.args.get('estado') == 'open' %}selected{% endif %}>Abierto</option>
+                    <option value="closed" {% if request.args.get('estado') == 'closed' %}selected{% endif %}>Cerrado</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="asignado" class="form-label">Asignado</label>
+                <select class="form-select" id="asignado" name="asignado">
+                    <option value="">Todos</option>
+                    <option value="sin_asignar" {% if request.args.get('asignado') == 'sin_asignar' %}selected{% endif %}>Sin asignar</option>
+                    {% for asignado in asignados %}
+                        <option value="{{ asignado }}" 
+                                {% if request.args.get('asignado') == asignado %}selected{% endif %}>
+                            {{ asignado }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="vinculado" class="form-label">Vinculación</label>
+                <select class="form-select" id="vinculado" name="vinculado">
+                    <option value="">Todos</option>
+                    <option value="con_tarea" {% if request.args.get('vinculado') == 'con_tarea' %}selected{% endif %}>Con tarea</option>
+                    <option value="sin_tarea" {% if request.args.get('vinculado') == 'sin_tarea' %}selected{% endif %}>Sin tarea</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Resumen -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h3>{{ issues.total }}</h3>
+                <p class="mb-0">Total Issues</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h3>{{ issues.items|selectattr("estado_git", "equalto", "open")|list|length }}</h3>
+                <p class="mb-0">Abiertos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3>{{ issues.items|selectattr("estado_git", "equalto", "closed")|list|length }}</h3>
+                <p class="mb-0">Cerrados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h3>{{ issues.items|selectattr("tarea_id", "none")|list|length }}</h3>
+                <p class="mb-0">Sin Vincular</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Issues -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            Issues 
+            {% if issues.total > 0 %}
+                ({{ issues.total }} total{% if issues.pages > 1 %}, página {{ issues.page }} de {{ issues.pages }}{% endif %})
+            {% endif %}
+        </h5>
+        <div>
+            <form method="POST" action="{{ url_for('git.sync_all_repositories') }}" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-sync"></i> Sincronizar Todo
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if issues.items %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Issue</th>
+                            <th>Título</th>
+                            <th>Repositorio</th>
+                            <th>Estado</th>
+                            <th>Asignado</th>
+                            <th>Tarea Vinculada</th>
+                            <th>Etiquetas</th>
+                            <th>Actualizado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for issue in issues.items %}
+                            <tr>
+                                <td>
+                                    <a href="{{ issue.url_issue }}" target="_blank" class="text-decoration-none">
+                                        <strong>#{{ issue.numero_issue }}</strong>
+                                        <i class="fas fa-external-link-alt fa-xs"></i>
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="issue-title">
+                                        {{ issue.titulo_git }}
+                                        {% if issue.descripcion_git %}
+                                            <small class="text-muted d-block">
+                                                {{ issue.descripcion_git[:100] }}{% if issue.descripcion_git|length > 100 %}...{% endif %}
+                                            </small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('git.detalle_repositorio', id=issue.repositorio.id) }}" class="text-decoration-none">
+                                        <i class="fab fa-{{ 'github' if issue.repositorio.tipo == 'github' else 'git-alt' }}"></i>
+                                        {{ issue.repositorio.propietario }}/{{ issue.repositorio.repositorio }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if issue.estado_git == 'closed' else 'warning' }}">
+                                        <i class="fas fa-{{ 'check-circle' if issue.estado_git == 'closed' else 'exclamation-circle' }}"></i>
+                                        {{ issue.estado_git.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if issue.asignado_git %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-user"></i>
+                                            {{ issue.asignado_git }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">Sin asignar</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if issue.tarea %}
+                                        <a href="{{ url_for('tarea.detalle', id=issue.tarea.id) }}" class="text-decoration-none">
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-tasks"></i>
+                                                {{ issue.tarea.titulo[:30] }}{% if issue.tarea.titulo|length > 30 %}...{% endif %}
+                                            </span>
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">Sin vincular</span>
+                                        {% if issue.estado_git == 'open' %}
+                                            <div class="mt-1">
+                                                <button class="btn btn-xs btn-outline-primary" 
+                                                        onclick="showCreateTaskModal({{ issue.id }}, '{{ issue.titulo_git }}', '{{ issue.repositorio.proyecto.id }}')">
+                                                    <i class="fas fa-plus"></i> Crear Tarea
+                                                </button>
+                                            </div>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if issue.etiquetas_lista %}
+                                        {% for etiqueta in issue.etiquetas_lista[:3] %}
+                                            <span class="badge bg-light text-dark me-1">{{ etiqueta }}</span>
+                                        {% endfor %}
+                                        {% if issue.etiquetas_lista|length > 3 %}
+                                            <span class="text-muted">+{{ issue.etiquetas_lista|length - 3 }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Sin etiquetas</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if issue.fecha_actualizacion_git %}
+                                        <small>{{ issue.fecha_actualizacion_git.strftime('%d/%m/%Y') }}</small>
+                                        <br>
+                                        <small class="text-muted">{{ issue.fecha_actualizacion_git.strftime('%H:%M') }}</small>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{{ issue.url_issue }}" target="_blank" 
+                                           class="btn btn-outline-primary" title="Ver en Git">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                        <form method="POST" action="{{ url_for('git.sync_issue', issue_id=issue.id) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-success" title="Sincronizar">
+                                                <i class="fas fa-sync"></i>
+                                            </button>
+                                        </form>
+                                        {% if issue.tarea %}
+                                            <a href="{{ url_for('tarea.detalle', id=issue.tarea.id) }}" 
+                                               class="btn btn-outline-info" title="Ver Tarea">
+                                                <i class="fas fa-tasks"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            {% if issues.pages > 1 %}
+                <nav aria-label="Paginación de issues">
+                    <ul class="pagination justify-content-center">
+                        {% if issues.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('git.issues', page=issues.prev_num, **request.args) }}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in issues.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != issues.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('git.issues', page=page_num, **request.args) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if issues.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('git.issues', page=issues.next_num, **request.args) }}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-bug fa-4x text-muted mb-3"></i>
+                <h4>No se encontraron issues</h4>
+                <p class="text-muted">
+                    {% if request.args %}
+                        No hay issues que coincidan con los filtros aplicados.
+                        <br>
+                        <a href="{{ url_for('git.issues') }}" class="btn btn-outline-primary mt-2">
+                            <i class="fas fa-times"></i> Limpiar Filtros
+                        </a>
+                    {% else %}
+                        Aún no hay issues sincronizados en el sistema.
+                        <br>
+                        <a href="{{ url_for('git.repositorios') }}" class="btn btn-outline-primary mt-2">
+                            <i class="fab fa-git-alt"></i> Ver Repositorios
+                        </a>
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal para crear tarea desde issue -->
+<div class="modal fade" id="createTaskModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Crear Tarea desde Issue</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createTaskForm" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="taskTitle" class="form-label">Título de la Tarea</label>
+                        <input type="text" class="form-control" id="taskTitle" name="titulo" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="taskDescription" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="taskDescription" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <input type="hidden" id="issueId" name="issue_id">
+                    <input type="hidden" id="proyectoId" name="proyecto_id">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Tarea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function showCreateTaskModal(issueId, issueTitle, proyectoId) {
+    document.getElementById('issueId').value = issueId;
+    document.getElementById('proyectoId').value = proyectoId;
+    document.getElementById('taskTitle').value = issueTitle;
+    document.getElementById('createTaskForm').action = '/tarea/crear-desde-issue';
+    
+    var modal = new bootstrap.Modal(document.getElementById('createTaskModal'));
+    modal.show();
+}
+</script>
+
+<style>
+.issue-title {
+    max-width: 300px;
+}
+
+.btn-xs {
+    padding: 0.125rem 0.25rem;
+    font-size: 0.75rem;
+}
+
+.table td {
+    vertical-align: middle;
+}
+</style>
+
+{% endblock %}

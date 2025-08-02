@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Roles - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Gestión de Roles</h1>
+    {% if current_user.has_permission('rol.create') %}
+        <a href="{{ url_for('rol.nuevo') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Rol
+        </a>
+    {% endif %}
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="activo" class="form-label">Estado</label>
+                <select name="activo" id="activo" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="true" {{ 'selected' if request.args.get('activo') == 'true' }}>Activos</option>
+                    <option value="false" {{ 'selected' if request.args.get('activo') == 'false' }}>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">&nbsp;</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre..." name="buscar" value="{{ request.args.get('buscar', '') }}">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if roles.items %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Permisos</th>
+                            <th>Usuarios</th>
+                            <th>Estado</th>
+                            <th>Fecha Creación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rol in roles.items %}
+                            <tr>
+                                <td>
+                                    <strong class="text-{{ 'danger' if rol.nombre == 'admin' else 'primary' if rol.nombre == 'manager' else 'dark' }}">
+                                        {{ rol.nombre.title() }}
+                                    </strong>
+                                </td>
+                                <td>{{ rol.descripcion or '-' }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ rol.permisos|length }} permisos</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ rol.usuarios|length }} usuarios</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if rol.activo else 'secondary' }}">
+                                        {{ 'Activo' if rol.activo else 'Inactivo' }}
+                                    </span>
+                                </td>
+                                <td>{{ rol.fecha_creacion.strftime('%d/%m/%Y') if rol.fecha_creacion else '-' }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        {% if current_user.has_permission('rol.edit') %}
+                                            <a href="{{ url_for('rol.editar', id=rol.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            
+                                            {% if rol.nombre != 'admin' %}
+                                                <form method="POST" action="{{ url_for('rol.toggle_activo', id=rol.id) }}" 
+                                                      class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-outline-{{ 'warning' if rol.activo else 'success' }}"
+                                                            title="{{ 'Desactivar' if rol.activo else 'Activar' }}">
+                                                        <i class="fas fa-{{ 'pause' if rol.activo else 'play' }}"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        {% endif %}
+                                        
+                                        {% if current_user.has_permission('rol.delete') and rol.nombre != 'admin' and rol.usuarios|length == 0 %}
+                                            <form method="POST" action="{{ url_for('rol.eliminar', id=rol.id) }}" 
+                                                  class="d-inline" onsubmit="return confirm('¿Está seguro de eliminar este rol?')">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            {% if roles.pages > 1 %}
+                <nav aria-label="Paginación de roles">
+                    <ul class="pagination justify-content-center">
+                        {% if roles.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('auth.roles', page=roles.prev_num) }}">Anterior</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in roles.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != roles.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('auth.roles', page=page_num) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if roles.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('auth.roles', page=roles.next_num) }}">Siguiente</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-user-shield fa-3x text-muted mb-3"></i>
+                <h5>No hay roles registrados</h5>
+                <p class="text-muted">Comience creando el primer rol</p>
+                {% if current_user.has_permission('rol.create') %}
+                    <a href="{{ url_for('rol.nuevo') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nuevo Rol
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

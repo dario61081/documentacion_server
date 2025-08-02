@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Factura {{ factura.numero_comprobante }} - Sistema de Gestión de Proyectos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Factura {{ factura.numero_comprobante }}</h1>
+    <div>
+        <a href="{{ url_for('facturacion.editar', id=factura.id) }}" class="btn btn-outline-primary">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+        <a href="{{ url_for('facturacion.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Información de la Factura -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Información General</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Número de Comprobante:</strong> {{ factura.numero_comprobante }}</p>
+                        <p><strong>Proyecto:</strong> {{ factura.proyecto.empresa.nombre }} - {{ factura.proyecto.nombre }}</p>
+                        <p><strong>Fecha de Emisión:</strong> {{ factura.fecha_emision.strftime('%d/%m/%Y') if factura.fecha_emision else '-' }}</p>
+                        <p><strong>Fecha de Vencimiento:</strong> {{ factura.fecha_vencimiento.strftime('%d/%m/%Y') if factura.fecha_vencimiento else '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Estado:</strong> 
+                            <span class="badge bg-{{ 'success' if factura.estado == 'pagada' else 'warning' if factura.estado == 'pendiente' else 'danger' if factura.estado == 'vencida' else 'secondary' }}">
+                                {{ factura.estado.title() }}
+                            </span>
+                        </p>
+                        <p><strong>Subtotal:</strong> ${{ "%.2f"|format(factura.subtotal) }}</p>
+                        <p><strong>Impuestos:</strong> ${{ "%.2f"|format(factura.impuestos) }}</p>
+                        <p><strong>Total:</strong> <strong>${{ "%.2f"|format(factura.total) }}</strong></p>
+                    </div>
+                </div>
+                
+                {% if factura.observaciones %}
+                    <div class="mt-3">
+                        <strong>Observaciones:</strong>
+                        <p class="mt-2">{{ factura.observaciones }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Items de la Factura -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Items Facturados</h5>
+            </div>
+            <div class="card-body">
+                {% if factura.items %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Descripción</th>
+                                    <th>Tipo</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio Unit.</th>
+                                    <th>Total</th>
+                                    <th>Tarea</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in factura.items %}
+                                    <tr>
+                                        <td>{{ item.descripcion }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'info' if item.tipo_facturacion == 'tiempo' else 'success' }}">
+                                                {{ 'Por Tiempo' if item.tipo_facturacion == 'tiempo' else 'Por Objetivo' }}
+                                            </span>
+                                        </td>
+                                        <td>{{ item.cantidad }} {{ 'hrs' if item.tipo_facturacion == 'tiempo' else 'tarea(s)' }}</td>
+                                        <td>${{ "%.2f"|format(item.precio_unitario) }}</td>
+                                        <td>${{ "%.2f"|format(item.total) }}</td>
+                                        <td>
+                                            {% if item.tarea %}
+                                                <a href="{{ url_for('tarea.detalle', id=item.tarea.id) }}" class="text-decoration-none">
+                                                    {{ item.tarea.titulo }}
+                                                </a>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-light">
+                                    <th colspan="4" class="text-end">Subtotal:</th>
+                                    <th>${{ "%.2f"|format(factura.subtotal) }}</th>
+                                    <th></th>
+                                </tr>
+                                <tr class="table-light">
+                                    <th colspan="4" class="text-end">Impuestos (10%):</th>
+                                    <th>${{ "%.2f"|format(factura.impuestos) }}</th>
+                                    <th></th>
+                                </tr>
+                                <tr class="table-dark">
+                                    <th colspan="4" class="text-end">Total:</th>
+                                    <th>${{ "%.2f"|format(factura.total) }}</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-list fa-3x text-muted mb-3"></i>
+                        <h5>No hay items en esta factura</h5>
+                        <p class="text-muted">Los items se agregan automáticamente al facturar tareas</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Cambiar Estado -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Cambiar Estado</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('facturacion.cambiar_estado', id=factura.id) }}">
+                    <div class="mb-3">
+                        <select name="estado" class="form-select">
+                            <option value="pendiente" {{ 'selected' if factura.estado == 'pendiente' }}>Pendiente</option>
+                            <option value="pagada" {{ 'selected' if factura.estado == 'pagada' }}>Pagada</option>
+                            <option value="vencida" {{ 'selected' if factura.estado == 'vencida' }}>Vencida</option>
+                            <option value="cancelada" {{ 'selected' if factura.estado == 'cancelada' }}>Cancelada</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fas fa-save"></i> Cambiar Estado
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Información del Proyecto -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Proyecto</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Empresa:</strong> {{ factura.proyecto.empresa.nombre }}</p>
+                <p><strong>Proyecto:</strong> {{ factura.proyecto.nombre }}</p>
+                <p><strong>Descripción:</strong> {{ factura.proyecto.descripcion or 'Sin descripción' }}</p>
+                <a href="{{ url_for('proyecto.detalle', id=factura.proyecto.id) }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-eye"></i> Ver Proyecto
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

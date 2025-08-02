@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Documentación - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">{{ title }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                {{ form.titulo.label(class="form-label") }}
+                                {{ form.titulo(class="form-control") }}
+                                {% if form.titulo.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.titulo.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.estado.label(class="form-label") }}
+                                {{ form.estado(class="form-select") }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.resumen.label(class="form-label") }}
+                        {{ form.resumen(class="form-control") }}
+                        <div class="form-text">{{ form.resumen.description }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.contenido.label(class="form-label") }}
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.contenido(class="form-control markdown-editor", style="height: 400px;") }}
+                                {% if form.contenido.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.contenido.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <div class="border rounded p-3" style="height: 400px; overflow-y: auto; background-color: #f8f9fa;">
+                                    <h6>Vista previa:</h6>
+                                    <div id="preview-content">
+                                        <p class="text-muted">Escribe en Markdown para ver la vista previa...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-text">
+                            Puedes usar <a href="https://www.markdownguide.org/basic-syntax/" target="_blank">sintaxis Markdown</a>.
+                            Soporta: **negrita**, *cursiva*, `código`, listas, tablas, enlaces, etc.
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.proyecto_id.label(class="form-label") }}
+                                {{ form.proyecto_id(class="form-select") }}
+                                <div class="form-text">{{ form.proyecto_id.description }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.categoria_id.label(class="form-label") }}
+                                {{ form.categoria_id(class="form-select") }}
+                                <div class="form-text">{{ form.categoria_id.description }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.documento_padre_id.label(class="form-label") }}
+                                {{ form.documento_padre_id(class="form-select") }}
+                                <div class="form-text">{{ form.documento_padre_id.description }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.orden.label(class="form-label") }}
+                                {{ form.orden(class="form-control") }}
+                                <div class="form-text">{{ form.orden.description }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.tags.label(class="form-label") }}
+                        {{ form.tags(class="form-control") }}
+                        <div class="form-text">{{ form.tags.description }}</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check mb-3">
+                                {{ form.es_publico(class="form-check-input") }}
+                                {{ form.es_publico.label(class="form-check-label") }}
+                                <div class="form-text">{{ form.es_publico.description }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if documento %}
+                    <div class="mb-3">
+                        {{ form.comentario_version.label(class="form-label") }}
+                        {{ form.comentario_version(class="form-control") }}
+                        <div class="form-text">{{ form.comentario_version.description }}</div>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('documentacion.index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> {{ 'Actualizar' if documento else 'Crear' }} Documento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const markdownEditor = document.querySelector('.markdown-editor');
+    const previewContent = document.getElementById('preview-content');
+    
+    if (markdownEditor && previewContent) {
+        function updatePreview() {
+            const markdownText = markdownEditor.value;
+            if (markdownText.trim()) {
+                previewContent.innerHTML = marked.parse(markdownText);
+            } else {
+                previewContent.innerHTML = '<p class="text-muted">Escribe en Markdown para ver la vista previa...</p>';
+            }
+        }
+        
+        // Actualizar vista previa en tiempo real
+        markdownEditor.addEventListener('input', updatePreview);
+        
+        // Actualizar vista previa inicial
+        updatePreview();
+        
+        // Atajos de teclado para Markdown
+        markdownEditor.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'b':
+                        e.preventDefault();
+                        insertMarkdown('**', '**');
+                        break;
+                    case 'i':
+                        e.preventDefault();
+                        insertMarkdown('*', '*');
+                        break;
+                    case 'k':
+                        e.preventDefault();
+                        insertMarkdown('[', '](url)');
+                        break;
+                }
+            }
+        });
+        
+        function insertMarkdown(before, after) {
+            const start = markdownEditor.selectionStart;
+            const end = markdownEditor.selectionEnd;
+            const selectedText = markdownEditor.value.substring(start, end);
+            const newText = before + selectedText + after;
+            
+            markdownEditor.value = markdownEditor.value.substring(0, start) + newText + markdownEditor.value.substring(end);
+            markdownEditor.focus();
+            markdownEditor.setSelectionRange(start + before.length, start + before.length + selectedText.length);
+            updatePreview();
+        }
+    }
+    
+    // Autocompletar tags
+    const tagsInput = document.querySelector('input[name="tags"]');
+    if (tagsInput) {
+        // Implementar autocompletar usando la API
+        // Esto se puede expandir con una librería como typeahead.js o similar
+    }
+});
+</script>
+
+<style>
+.markdown-editor {
+    font-family: 'Courier New', monospace;
+    resize: vertical;
+}
+
+#preview-content h1,
+#preview-content h2,
+#preview-content h3,
+#preview-content h4,
+#preview-content h5,
+#preview-content h6 {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+#preview-content pre {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 0.375rem;
+    padding: 0.75rem;
+    overflow-x: auto;
+}
+
+#preview-content code {
+    background-color: #f8f9fa;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.875em;
+}
+
+#preview-content blockquote {
+    border-left: 4px solid #007bff;
+    padding-left: 1rem;
+    margin-left: 0;
+    color: #6c757d;
+}
+
+#preview-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+#preview-content table th,
+#preview-content table td {
+    padding: 0.5rem;
+    border: 1px solid #dee2e6;
+}
+
+#preview-content table th {
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}

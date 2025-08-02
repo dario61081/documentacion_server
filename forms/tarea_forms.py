@@ -10,7 +10,8 @@ class TareaForm(FlaskForm):
         ('pendiente', 'Pendiente'),
         ('en_progreso', 'En Progreso'),
         ('completada', 'Completada'),
-        ('cancelada', 'Cancelada')
+        ('cancelada', 'Cancelada'),
+        ('facturada', 'Facturada')
     ], default='pendiente')
     prioridad = SelectField('Prioridad', choices=[
         ('baja', 'Baja'),

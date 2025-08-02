@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}Acciones Masivas - Repositorios Git{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Acciones Masivas - Repositorios Git</h1>
+    <a href="{{ url_for('git.repositorios') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Volver a Repositorios
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Seleccionar Repositorios y Acción</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="bulk-actions-form">
+            <!-- Selección de acción -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="action" class="form-label">Acción a Realizar</label>
+                    <select name="action" id="action" class="form-select" required>
+                        <option value="">Seleccionar acción...</option>
+                        <option value="sync_all">Sincronizar Todos</option>
+                        <option value="activate_all">Activar Todos</option>
+                        <option value="deactivate_all">Desactivar Todos</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Filtros Rápidos</label>
+                    <div class="btn-group d-block" role="group">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="selectAll()">
+                            <i class="fas fa-check-square"></i> Seleccionar Todos
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectNone()">
+                            <i class="fas fa-square"></i> Deseleccionar Todos
+                        </button>
+                        <button type="button" class="btn btn-outline-info btn-sm" onclick="selectActive()">
+                            <i class="fas fa-toggle-on"></i> Solo Activos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de repositorios -->
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th width="50">
+                                <input type="checkbox" id="select-all-checkbox" onchange="toggleAll(this)">
+                            </th>
+                            <th>Repositorio</th>
+                            <th>Tipo</th>
+                            <th>Proyecto</th>
+                            <th>Estado</th>
+                            <th>Última Sync</th>
+                            <th>Issues</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for repo in repositorios %}
+                        <tr class="repo-row" data-active="{{ repo.activo|lower }}">
+                            <td>
+                                <input type="checkbox" name="repo_ids" value="{{ repo.id }}" class="repo-checkbox">
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <i class="fab fa-{{ 'github' if repo.tipo == 'github' else 'git-alt' }} me-2"></i>
+                                    <div>
+                                        <strong>{{ repo.nombre }}</strong><br>
+                                        <small class="text-muted">{{ repo.propietario }}/{{ repo.repositorio }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'dark' if repo.tipo == 'github' else 'success' }}">
+                                    {{ repo.tipo.title() }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('proyecto.detalle', id=repo.proyecto_id) }}" class="text-decoration-none">
+                                    {{ repo.proyecto.nombre }}
+                                </a>
+                            </td>
+                            <td>
+                                {% if repo.activo %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check"></i> Activo
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-pause"></i> Inactivo
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if repo.fecha_ultima_sync %}
+                                    <small>{{ repo.fecha_ultima_sync.strftime('%d/%m/%Y %H:%M') }}</small>
+                                {% else %}
+                                    <small class="text-muted">Nunca</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ repo.issues|length }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Información de la acción seleccionada -->
+            <div id="action-info" class="alert" style="display: none;">
+                <div id="sync-info" class="action-description" style="display: none;">
+                    <h6><i class="fas fa-sync"></i> Sincronizar Repositorios</h6>
+                    <p>Esta acción sincronizará todos los issues de los repositorios seleccionados con sus respectivos servicios Git. Se crearán nuevos issues y se actualizarán los existentes.</p>
+                    <ul>
+                        <li>Obtiene todos los issues del repositorio remoto</li>
+                        <li>Crea registros para issues nuevos</li>
+                        <li>Actualiza información de issues existentes</li>
+                        <li>Actualiza la fecha de última sincronización</li>
+                    </ul>
+                </div>
+                <div id="activate-info" class="action-description" style="display: none;">
+                    <h6><i class="fas fa-toggle-on"></i> Activar Repositorios</h6>
+                    <p>Esta acción activará la sincronización automática para los repositorios seleccionados. Los repositorios activos se sincronizarán automáticamente según la configuración del sistema.</p>
+                </div>
+                <div id="deactivate-info" class="action-description" style="display: none;">
+                    <h6><i class="fas fa-toggle-off"></i> Desactivar Repositorios</h6>
+                    <p>Esta acción desactivará la sincronización automática para los repositorios seleccionados. Los repositorios inactivos no se sincronizarán automáticamente, pero podrán sincronizarse manualmente.</p>
+                </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <div>
+                    <span id="selected-count" class="text-muted">0 repositorios seleccionados</span>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='{{ url_for('git.repositorios') }}'">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="execute-btn" disabled>
+                        <i class="fas fa-play"></i> Ejecutar Acción
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal de confirmación -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Acción</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message"></p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Atención:</strong> Esta acción se aplicará a todos los repositorios seleccionados y puede tardar varios minutos en completarse.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="confirm-execute">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const actionSelect = document.getElementById('action');
+    const actionInfo = document.getElementById('action-info');
+    const executeBtn = document.getElementById('execute-btn');
+    const selectedCount = document.getElementById('selected-count');
+    const form = document.getElementById('bulk-actions-form');
+    const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    
+    // Actualizar información de la acción
+    actionSelect.addEventListener('change', function() {
+        const action = this.value;
+        const descriptions = document.querySelectorAll('.action-description');
+        
+        descriptions.forEach(desc => desc.style.display = 'none');
+        
+        if (action) {
+            actionInfo.style.display = 'block';
+            actionInfo.className = 'alert alert-info';
+            
+            const targetDesc = document.getElementById(action.replace('_all', '') + '-info');
+            if (targetDesc) {
+                targetDesc.style.display = 'block';
+            }
+        } else {
+            actionInfo.style.display = 'none';
+        }
+        
+        updateExecuteButton();
+    });
+    
+    // Manejar selección de repositorios
+    document.querySelectorAll('.repo-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', updateSelectedCount);
+    });
+    
+    // Envío del formulario con confirmación
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const action = actionSelect.value;
+        const selectedRepos = document.querySelectorAll('.repo-checkbox:checked').length;
+        
+        let actionText = '';
+        switch(action) {
+            case 'sync_all':
+                actionText = 'sincronizar';
+                break;
+            case 'activate_all':
+                actionText = 'activar';
+                break;
+            case 'deactivate_all':
+                actionText = 'desactivar';
+                break;
+        }
+        
+        document.getElementById('confirm-message').textContent = 
+            `¿Estás seguro de que quieres ${actionText} ${selectedRepos} repositorio(s)?`;
+        
+        confirmModal.show();
+    });
+    
+    // Confirmar ejecución
+    document.getElementById('confirm-execute').addEventListener('click', function() {
+        confirmModal.hide();
+        
+        // Mostrar indicador de carga
+        executeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ejecutando...';
+        executeBtn.disabled = true;
+        
+        // Enviar formulario
+        form.submit();
+    });
+    
+    function updateSelectedCount() {
+        const selected = document.querySelectorAll('.repo-checkbox:checked').length;
+        selectedCount.textContent = `${selected} repositorio(s) seleccionado(s)`;
+        updateExecuteButton();
+    }
+    
+    function updateExecuteButton() {
+        const hasAction = actionSelect.value !== '';
+        const hasSelection = document.querySelectorAll('.repo-checkbox:checked').length > 0;
+        executeBtn.disabled = !(hasAction && hasSelection);
+    }
+    
+    // Inicializar contador
+    updateSelectedCount();
+});
+
+function selectAll() {
+    document.querySelectorAll('.repo-checkbox').forEach(cb => {
+        cb.checked = true;
+    });
+    document.getElementById('select-all-checkbox').checked = true;
+    updateSelectedCount();
+}
+
+function selectNone() {
+    document.querySelectorAll('.repo-checkbox').forEach(cb => {
+        cb.checked = false;
+    });
+    document.getElementById('select-all-checkbox').checked = false;
+    updateSelectedCount();
+}
+
+function selectActive() {
+    document.querySelectorAll('.repo-checkbox').forEach(cb => {
+        const row = cb.closest('.repo-row');
+        cb.checked = row.dataset.active === 'true';
+    });
+    updateSelectedCount();
+}
+
+function toggleAll(masterCheckbox) {
+    document.querySelectorAll('.repo-checkbox').forEach(cb => {
+        cb.checked = masterCheckbox.checked;
+    });
+    updateSelectedCount();
+}
+
+function updateSelectedCount() {
+    const selected = document.querySelectorAll('.repo-checkbox:checked').length;
+    document.getElementById('selected-count').textContent = `${selected} repositorio(s) seleccionado(s)`;
+    
+    const hasAction = document.getElementById('action').value !== '';
+    const hasSelection = selected > 0;
+    document.getElementById('execute-btn').disabled = !(hasAction && hasSelection);
+}
+</script>
+{% endblock %}

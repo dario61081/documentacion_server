@@ -79,8 +79,8 @@ class GitSyncService:
         return GitRepository.query.filter(
             GitRepository.activo == True,
             db.or_(
-                GitRepository.ultima_sincronizacion.is_(None),
-                GitRepository.ultima_sincronizacion < una_hora_atras
+                GitRepository.fecha_ultima_sync.is_(None),
+                GitRepository.fecha_ultima_sync < una_hora_atras
             )
         ).all()
     
@@ -95,7 +95,7 @@ class GitSyncService:
             self._sync_issue(repo, issue_data)
         
         # Actualizar fecha de sincronización
-        repo.ultima_sincronizacion = datetime.utcnow()
+        repo.fecha_ultima_sync = datetime.utcnow()
         db.session.commit()
     
     def _sync_issue(self, repo: GitRepository, issue_data: Dict):
@@ -260,7 +260,7 @@ class GitSyncService:
             git_issue.descripcion_git = updated_issue.get('body', '')
             git_issue.estado_git = updated_issue['state']
             git_issue.fecha_actualizacion_git = self._parse_datetime(updated_issue['updated_at'])
-            git_issue.fecha_sincronizacion = datetime.utcnow()
+            git_issue.fecha_ultima_sync = datetime.utcnow()
     
     def _create_git_issue_from_tarea(self, service, repo: GitRepository, tarea: Tarea):
         """Crea un issue en Git desde una tarea"""
