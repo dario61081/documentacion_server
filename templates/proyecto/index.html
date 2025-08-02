@@ -25,11 +25,11 @@
                 </select>
             </div>
             <div class="col-md-4">
-                <label for="empresa" class="form-label">Empresa</label>
-                <select name="empresa" id="empresa" class="form-select">
+                <label for="empresa_id" class="form-label">Empresa</label>
+                <select name="empresa_id" id="empresa_id" class="form-select">
                     <option value="">Todas las empresas</option>
                     {% for empresa in empresas %}
-                        <option value="{{ empresa.id }}" {{ 'selected' if request.args.get('empresa', type=int) == empresa.id }}>
+                        <option value="{{ empresa.id }}" {{ 'selected' if (request.args.get('empresa_id', '')|int == empresa.id or request.args.get('empresa', '')|int == empresa.id) }}>
                             {{ empresa.nombre }}
                         </option>
                     {% endfor %}

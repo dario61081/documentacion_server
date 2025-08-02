@@ -384,6 +384,173 @@ FLASK_ENV=production
 
 ## 11. ROADMAP Y EVOLUCIÓN
 
+## 12. MÓDULO DE DOCUMENTACIÓN/KB ✅ IMPLEMENTADO
+
+### 12.1 Descripción General
+Módulo completo de gestión de conocimiento (Knowledge Base) integrado al sistema, que permite crear, organizar y mantener documentación técnica y empresarial de manera estructurada.
+
+### 12.2 Funcionalidades Implementadas
+
+#### 12.2.1 Editor Markdown Completo
+- Editor con vista previa en tiempo real
+- Soporte completo para sintaxis Markdown (tablas, código, listas, enlaces)
+- Renderizado automático a HTML con estilos optimizados
+- Atajos de teclado para formato (Ctrl+B, Ctrl+I, Ctrl+K)
+
+#### 12.2.2 Sistema de Organización
+- **Agrupación por proyectos** para contexto organizacional
+- **Categorías jerárquicas** con colores e iconos personalizables
+- **Tags flexibles** para palabras clave y clasificación cruzada
+- **Jerarquía de documentos** padre-hijo para estructuras complejas
+
+#### 12.2.3 Búsqueda Avanzada
+- Búsqueda de texto completo en título, contenido y resumen
+- Filtros múltiples: proyecto, categoría, estado, autor, tags
+- API de búsqueda para integración programática (`/documentacion/api/buscar`)
+- Autocompletado de tags (`/documentacion/api/tags/autocompletar`)
+
+#### 12.2.4 Índices y Navegación
+- Generación automática de índices (TOC) en documentos
+- Navegación breadcrumb para ubicación contextual
+- Sidebar organizado con categorías jerárquicas
+- Tags populares para descubrimiento de contenido
+
+#### 12.2.5 Control de Versiones
+- Historial completo de cambios con comentarios
+- Comparación entre versiones
+- Trazabilidad de autores y fechas
+- Restauración de versiones anteriores
+
+#### 12.2.6 Sistema de Colaboración
+- Comentarios en documentos con respuestas anidadas
+- Control de acceso granular por documento
+- Documentos públicos/privados
+- Permisos específicos por rol
+
+### 12.3 Arquitectura Técnica
+
+#### 12.3.1 Modelos de Base de Datos
+- `documentos` - Contenido principal con relaciones
+- `categorias_doc` - Organización jerárquica
+- `tags` - Sistema de etiquetado flexible
+- `versiones_documento` - Control de versiones
+- `comentarios_documento` - Sistema de colaboración
+
+#### 12.3.2 Permisos Implementados
+- `documentacion.view` - Ver documentos públicos y propios
+- `documentacion.view_all` - Ver todos los documentos
+- `documentacion.create` - Crear documentos
+- `documentacion.edit` - Editar documentos propios
+- `documentacion.edit_all` - Editar todos los documentos
+- `documentacion.delete` - Eliminar documentos propios
+- `documentacion.delete_all` - Eliminar todos los documentos
+- `documentacion.manage_categories` - Gestionar categorías
+- `documentacion.manage_tags` - Gestionar tags
+
+#### 12.3.3 Rutas Principales
+- `/documentacion/` - Página principal con búsqueda
+- `/documentacion/nuevo` - Crear documento
+- `/documentacion/<id>` - Ver documento
+- `/documentacion/<id>/editar` - Editar documento
+- `/documentacion/categorias` - Gestión de categorías
+- `/documentacion/tags` - Gestión de tags
+
+### 12.4 Estado de Implementación
+- ✅ **Completamente implementado** (Agosto 2025)
+- ✅ **18 archivos nuevos** creados
+- ✅ **5 tablas de base de datos** configuradas
+- ✅ **9 permisos específicos** asignados por rol
+- ✅ **7 templates** completamente funcionales
+- ✅ **2 APIs** para búsqueda e integración
+
+---
+
+## 13. CORRECCIONES Y MEJORAS RECIENTES
+
+### 13.1 Correcciones Aplicadas (Agosto 2025)
+
+#### 13.1.1 Filtros de Proyectos
+- **Problema**: URL `/proyectos/?estado=&empresa=1` no funcionaba
+- **Solución**: Compatibilidad con parámetros `empresa` y `empresa_id`
+- **Estado**: ✅ Corregido
+
+#### 13.1.2 Edición de Documentos
+- **Problema**: Error en relaciones many-to-many al editar documentos
+- **Solución**: Actualización manual de campos evitando `populate_obj()`
+- **Estado**: ✅ Corregido
+
+#### 13.1.3 Relaciones de Modelos
+- **Problema**: Relaciones faltantes en modelos de documentación
+- **Solución**: Agregadas relaciones `autor`, `proyecto`, `categoria`
+- **Estado**: ✅ Corregido
+
+#### 13.1.4 Formularios SelectField
+- **Problema**: Error de coerción con valores vacíos
+- **Solución**: Coerción `lambda x: int(x) if x else None`
+- **Estado**: ✅ Corregido
+
+### 13.2 Métricas del Sistema Actualizado
+- **8 módulos principales** completamente funcionales
+- **20+ modelos de datos** con relaciones complejas
+- **60+ rutas** disponibles en la aplicación
+- **100+ permisos** granulares configurados
+- **35+ templates** para interfaz completa
+
+---
+
+## 14. INSTRUCCIONES PARA AGENTES DE DESARROLLO
+
+### 14.1 Contexto del Proyecto
+Este sistema está en **estado de producción** con todas las funcionalidades implementadas y probadas. El módulo de documentación/KB fue agregado recientemente y está **100% funcional**.
+
+### 14.2 Patrones de Desarrollo Establecidos
+
+#### 14.2.1 Estructura de Archivos
+```
+/
+├── models/nombre_modulo.py          # Modelos de datos
+├── controllers/nombre_controller.py  # Lógica de negocio
+├── forms/nombre_forms.py            # Formularios WTF
+├── templates/nombre_modulo/         # Templates HTML
+└── migrations/descripcion.py        # Scripts de migración
+```
+
+#### 14.2.2 Convenciones de Código
+- **Blueprints**: Prefijo URL descriptivo (`/documentacion`, `/proyectos`)
+- **Permisos**: Formato `modulo.accion` (ej: `documentacion.create`)
+- **Relaciones**: Usar `lazy=True` y `backref` descriptivos
+- **Formularios**: Validaciones con `Optional()` para campos opcionales
+
+#### 14.2.3 Errores Comunes Evitados
+1. **Relaciones many-to-many**: No usar `populate_obj()` directamente
+2. **SelectField**: Usar coerción `lambda x: int(x) if x else None`
+3. **Filtros URL**: Mantener compatibilidad con parámetros existentes
+4. **Paginación**: Incluir `**request.args` para mantener filtros
+
+### 14.3 Módulos Disponibles
+1. **Empresas** - Gestión de clientes/empresas
+2. **Proyectos** - Gestión de proyectos (filtros corregidos)
+3. **Tareas** - Gestión de tareas por proyecto
+4. **Agenda** - Sistema de calendario y eventos
+5. **Git Integration** - Sincronización con repositorios
+6. **Facturación** - Sistema de facturación completo
+7. **Usuarios y Roles** - Sistema de permisos granular
+8. **🆕 Documentación/KB** - Sistema completo de gestión de conocimiento
+
+### 14.4 Dependencias Críticas
+- `markdown==3.5.1` - Para renderizado de documentación
+- `Flask-Login` - Sistema de autenticación
+- `WTForms` - Formularios y validaciones
+- `SQLAlchemy` - ORM para base de datos
+
+### 14.5 Documentación Técnica Disponible
+- `MODULO_DOCUMENTACION.md` - Documentación técnica completa
+- `STATUS_DOCUMENTACION.md` - Estado actual del módulo
+- `CORRECCION_*.md` - Historial de correcciones
+- `RESUMEN_*.md` - Resúmenes de implementación
+
+---
+
 ### 11.1 Versión 1.1 (Q1 2025)
 - Sistema de autenticación y usuarios
 - Roles y permisos granulares

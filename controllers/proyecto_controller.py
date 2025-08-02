@@ -8,7 +8,7 @@ proyecto_bp = Blueprint('proyecto', __name__, url_prefix='/proyectos')
 def index():
     page = request.args.get('page', 1, type=int)
     estado_filter = request.args.get('estado', '')
-    empresa_filter = request.args.get('empresa', '', type=int)
+    empresa_filter = request.args.get('empresa_id', request.args.get('empresa', ''), type=int)
     
     query = Proyecto.query
     

@@ -34,7 +34,7 @@
                     <option value="">Todos</option>
                     {% for repo in repositorios %}
                         <option value="{{ repo.id }}" 
-                                {% if request.args.get('repositorio', '', type=int) == repo.id %}selected{% endif %}>
+                                {% if request.args.get('repositorio', '')|int == repo.id %}selected{% endif %}>
                             {{ repo.propietario }}/{{ repo.repositorio }}
                         </option>
                     {% endfor %}

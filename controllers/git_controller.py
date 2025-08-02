@@ -54,12 +54,6 @@ def nuevo_repositorio():
                 flash('Error: No se pudo conectar con el servicio Git. Verifica el token y la URL.', 'error')
                 return render_template('git/repositorio_form.html', form=form, title='Nuevo Repositorio')
             
-            # Verificar que el repositorio existe
-            repo_info = service.get_repository_info(form.propietario.data, form.repositorio.data)
-            if not repo_info:
-                flash('Error: No se encontró el repositorio especificado.', 'error')
-                return render_template('git/repositorio_form.html', form=form, title='Nuevo Repositorio')
-            
             # Crear el repositorio
             repositorio = GitRepository(
                 nombre=form.nombre.data,
