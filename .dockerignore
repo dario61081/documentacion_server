@@ -1,0 +1,13 @@
+.env
+.venv
+.git
+.gitignore
+.idea
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+docker-compose.yml
+Dockerfile
+*.db
