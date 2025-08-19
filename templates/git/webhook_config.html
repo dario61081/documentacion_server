@@ -5,15 +5,15 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h1><i class="fas fa-webhook text-primary"></i> Configuración de Webhook</h1>
+        <h1><i class="pi pi-share-alt text-primary"></i> Configuración de Webhook</h1>
         <p class="text-muted mb-0">{{ repositorio.propietario }}/{{ repositorio.repositorio }} ({{ repositorio.tipo.title() }})</p>
     </div>
     <div>
         <button class="btn btn-outline-info me-2" onclick="testWebhook({{ repositorio.id }})">
-            <i class="fas fa-vial"></i> Test Webhook
+            <i class="pi pi-cog"></i> Test Webhook
         </button>
         <a href="{{ url_for('git.detalle_repositorio', id=repositorio.id) }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Volver
+            <i class="pi pi-arrow-left"></i> Volver
         </a>
     </div>
 </div>
@@ -24,7 +24,7 @@
         {% if config.webhook_active %}
         <div class="alert alert-success border-0 shadow-sm">
             <div class="d-flex align-items-center">
-                <i class="fas fa-check-circle fa-2x text-success me-3"></i>
+                <i class="pi pi-check-circle fs-2 text-success me-3"></i>
                 <div>
                     <h5 class="alert-heading mb-1">Webhook Activo</h5>
                     <p class="mb-0">El webhook está configurado y funcionando correctamente.</p>
@@ -37,7 +37,7 @@
         {% else %}
         <div class="alert alert-warning border-0 shadow-sm">
             <div class="d-flex align-items-center">
-                <i class="fas fa-exclamation-triangle fa-2x text-warning me-3"></i>
+                <i class="pi pi-exclamation-triangle fs-2 text-warning me-3"></i>
                 <div>
                     <h5 class="alert-heading mb-1">Webhook No Configurado</h5>
                     <p class="mb-0">Sigue los pasos a continuación para configurar el webhook en tu repositorio.</p>
@@ -53,17 +53,17 @@
         <!-- Webhook URL Card -->
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="fas fa-link"></i> URL del Webhook</h5>
+                <h5 class="mb-0"><i class="pi pi-link"></i> URL del Webhook</h5>
             </div>
             <div class="card-body">
                 <p class="text-muted">Configura esta URL en tu repositorio {{ repositorio.tipo.title() }}:</p>
                 <div class="input-group mb-3">
                     <input type="text" class="form-control" id="webhook-url" value="{{ config.webhook_url }}" readonly>
                     <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard('{{ config.webhook_url }}')">
-                        <i class="fas fa-copy"></i> Copiar
+                        <i class="pi pi-copy"></i> Copiar
                     </button>
                     <a href="{{ config.webhook_url }}" target="_blank" class="btn btn-outline-secondary">
-                        <i class="fas fa-external-link-alt"></i> Abrir
+                        <i class="pi pi-external-link"></i> Abrir
                     </a>
                 </div>
                 
@@ -72,16 +72,16 @@
                     {% if repositorio.tipo == 'github' %}
                     <a href="https://github.com/{{ repositorio.propietario }}/{{ repositorio.repositorio }}/settings/hooks" 
                        target="_blank" class="btn btn-sm btn-dark">
-                        <i class="fab fa-github"></i> Ir a GitHub Webhooks
+                        <i class="pi pi-github"></i> Ir a GitHub Webhooks
                     </a>
                     {% elif repositorio.tipo == 'gitea' %}
                     <a href="{{ repositorio.url_base }}/{{ repositorio.propietario }}/{{ repositorio.repositorio }}/settings/hooks" 
                        target="_blank" class="btn btn-sm btn-success">
-                        <i class="fas fa-git-alt"></i> Ir a Gitea Webhooks
+                        <i class="pi pi-git-branch"></i> Ir a Gitea Webhooks
                     </a>
                     {% endif %}
                     <button class="btn btn-sm btn-outline-info" onclick="showQRCode('{{ config.webhook_url }}')">
-                        <i class="fas fa-qrcode"></i> Código QR
+                        <i class="pi pi-share-alt"></i> Código QR
                     </button>
                 </div>
             </div>
@@ -91,9 +91,9 @@
         <div class="card shadow-sm mb-4">
             <div class="card-header">
                 {% if repositorio.tipo == 'github' %}
-                <h5 class="mb-0"><i class="fab fa-github"></i> Configuración en GitHub</h5>
+                <h5 class="mb-0"><i class="pi pi-github"></i> Configuración en GitHub</h5>
                 {% elif repositorio.tipo == 'gitea' %}
-                <h5 class="mb-0"><i class="fas fa-git-alt"></i> Configuración en Gitea</h5>
+                <h5 class="mb-0"><i class="pi pi-git-branch"></i> Configuración en Gitea</h5>
                 {% endif %}
             </div>
             <div class="card-body">
@@ -182,48 +182,48 @@
         <!-- Features Overview -->
         <div class="card shadow-sm mb-4">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-cogs"></i> Características del Webhook</h5>
+                <h5 class="mb-0"><i class="pi pi-cogs"></i> Características del Webhook</h5>
             </div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
-                        <h6 class="text-primary"><i class="fas fa-bolt"></i> Eventos Soportados</h6>
+                        <h6 class="text-primary"><i class="pi pi-bolt"></i> Eventos Soportados</h6>
                         <div class="feature-list">
                             <div class="feature-item">
-                                <i class="fas fa-plus-circle text-success"></i>
+                                <i class="pi pi-plus-circle text-success"></i>
                                 <span>Creación de Issues</span>
                             </div>
                             <div class="feature-item">
-                                <i class="fas fa-edit text-primary"></i>
+                                <i class="pi pi-pencil text-primary"></i>
                                 <span>Actualización de Issues</span>
                             </div>
                             <div class="feature-item">
-                                <i class="fas fa-times-circle text-danger"></i>
+                                <i class="pi pi-times-circle text-danger"></i>
                                 <span>Cierre de Issues</span>
                             </div>
                             <div class="feature-item">
-                                <i class="fas fa-comment text-info"></i>
+                                <i class="pi pi-comment text-info"></i>
                                 <span>Comentarios en Issues</span>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <h6 class="text-success"><i class="fas fa-magic"></i> Acciones Automáticas</h6>
+                        <h6 class="text-success"><i class="pi pi-bolt"></i> Acciones Automáticas</h6>
                         <div class="feature-list">
                             <div class="feature-item">
-                                <i class="fas fa-sync text-primary"></i>
+                                <i class="pi pi-refresh text-primary"></i>
                                 <span>Sincronización automática</span>
                             </div>
                             <div class="feature-item">
-                                <i class="fas fa-tasks text-success"></i>
+                                <i class="pi pi-list-check text-success"></i>
                                 <span>Creación de tareas</span>
                             </div>
                             <div class="feature-item">
-                                <i class="fas fa-exchange-alt text-warning"></i>
+                                <i class="pi pi-refresh text-warning"></i>
                                 <span>Actualización de estados</span>
                             </div>
                             <div class="feature-item">
-                                <i class="fas fa-bell text-info"></i>
+                                <i class="pi pi-bell text-info"></i>
                                 <span>Notificaciones en tiempo real</span>
                             </div>
                         </div>
@@ -237,18 +237,18 @@
         <!-- Webhook Status Card -->
         <div class="card shadow-sm mb-4">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-heartbeat"></i> Estado del Webhook</h5>
+                <h5 class="mb-0"><i class="pi pi-heart"></i> Estado del Webhook</h5>
             </div>
             <div class="card-body text-center">
                 {% if config.webhook_active %}
                 <div class="status-indicator status-active mb-3">
-                    <i class="fas fa-check-circle fa-3x"></i>
+                    <i class="pi pi-check-circle fs-1"></i>
                 </div>
                 <h5 class="text-success">Webhook Activo</h5>
                 <p class="text-muted">Funcionando correctamente</p>
                 {% else %}
                 <div class="status-indicator status-inactive mb-3">
-                    <i class="fas fa-times-circle fa-3x"></i>
+                    <i class="pi pi-times-circle fs-1"></i>
                 </div>
                 <h5 class="text-warning">Webhook Inactivo</h5>
                 <p class="text-muted">Requiere configuración</p>
@@ -266,14 +266,14 @@
         <!-- Advanced Configuration -->
         <div class="card shadow-sm mb-4">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-cog"></i> Configuración Avanzada</h5>
+                <h5 class="mb-0"><i class="pi pi-cog"></i> Configuración Avanzada</h5>
             </div>
             <div class="card-body">
                 <form method="POST" id="webhook-config-form">
                     <!-- Webhook Secret -->
                     <div class="mb-4">
                         <label class="form-label fw-bold">
-                            <i class="fas fa-key text-warning"></i> Secreto del Webhook
+                            <i class="pi pi-key text-warning"></i> Secreto del Webhook
                         </label>
                         <div class="input-group">
                             <input type="password" id="webhook-secret-input" name="webhook_secret" 
@@ -282,22 +282,22 @@
                             <button type="button" class="btn btn-outline-secondary" 
                                     onclick="toggleSecretVisibility()" id="toggle-secret-btn" 
                                     title="Mostrar/Ocultar secreto">
-                                <i class="fas fa-eye"></i>
+                                <i class="pi pi-eye"></i>
                             </button>
                             <button type="button" class="btn btn-outline-info" 
                                     onclick="generateSecret()" title="Generar secreto aleatorio">
-                                <i class="fas fa-dice"></i>
+                                <i class="pi pi-refresh"></i>
                             </button>
                             <button type="button" class="btn btn-outline-primary" 
                                     onclick="copySecret()" title="Copiar secreto">
-                                <i class="fas fa-copy"></i>
+                                <i class="pi pi-copy"></i>
                             </button>
                         </div>
                         <div class="form-text">
                             {% if config.webhook_secret %}
-                            <i class="fas fa-shield-alt text-success"></i> Secreto configurado - Las peticiones serán validadas
+                            <i class="pi pi-shield text-success"></i> Secreto configurado - Las peticiones serán validadas
                             {% else %}
-                            <i class="fas fa-exclamation-triangle text-warning"></i> Sin secreto - Las peticiones no serán validadas
+                            <i class="pi pi-exclamation-triangle text-warning"></i> Sin secreto - Las peticiones no serán validadas
                             {% endif %}
                         </div>
                     </div>
@@ -305,13 +305,13 @@
                     <!-- Automation Options -->
                     <div class="mb-4">
                         <label class="form-label fw-bold">
-                            <i class="fas fa-robot text-info"></i> Opciones de Automatización
+                            <i class="pi pi-cog text-info"></i> Opciones de Automatización
                         </label>
                         <div class="form-check mb-2">
                             <input class="form-check-input" type="checkbox" id="auto-create-tasks" 
                                    name="auto-create-tasks" {{ 'checked' if config.auto_create_tasks else '' }}>
                             <label class="form-check-label" for="auto-create-tasks">
-                                <i class="fas fa-plus-circle text-success"></i> 
+                                <i class="pi pi-plus-circle text-success"></i> 
                                 Crear tareas automáticamente para nuevos issues
                             </label>
                         </div>
@@ -319,7 +319,7 @@
                             <input class="form-check-input" type="checkbox" id="sync-states" 
                                    name="sync-states" {{ 'checked' if config.sync_states else '' }}>
                             <label class="form-check-label" for="sync-states">
-                                <i class="fas fa-sync text-primary"></i> 
+                                <i class="pi pi-refresh text-primary"></i> 
                                 Sincronizar estados entre tareas e issues
                             </label>
                         </div>
@@ -327,7 +327,7 @@
                     
                     <div class="d-grid">
                         <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="fas fa-save"></i> Guardar Configuración
+                            <i class="pi pi-save"></i> Guardar Configuración
                         </button>
                     </div>
                 </form>
@@ -337,7 +337,7 @@
         <!-- Actions Card -->
         <div class="card shadow-sm">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-tools"></i> Acciones</h5>
+                <h5 class="mb-0"><i class="pi pi-cog"></i> Acciones</h5>
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
@@ -345,32 +345,32 @@
                     {% if config.webhook_active %}
                     <form method="POST" action="{{ url_for('git.toggle_webhook', id=repositorio.id) }}">
                         <button type="submit" class="btn btn-warning w-100">
-                            <i class="fas fa-pause"></i> Desactivar Webhook
+                            <i class="pi pi-pause"></i> Desactivar Webhook
                         </button>
                     </form>
                     {% else %}
                     <form method="POST" action="{{ url_for('git.toggle_webhook', id=repositorio.id) }}">
                         <button type="submit" class="btn btn-success w-100">
-                            <i class="fas fa-play"></i> Activar Webhook
+                            <i class="pi pi-play"></i> Activar Webhook
                         </button>
                     </form>
                     {% endif %}
                     
                     <!-- Test Webhook -->
                     <button class="btn btn-outline-info w-100" onclick="testWebhook({{ repositorio.id }})">
-                        <i class="fas fa-vial"></i> Probar Webhook
+                        <i class="pi pi-cog"></i> Probar Webhook
                     </button>
                     
                     <!-- View Logs -->
                     <button class="btn btn-outline-secondary w-100" onclick="showWebhookLogs()">
-                        <i class="fas fa-list"></i> Ver Logs
+                        <i class="pi pi-list"></i> Ver Logs
                     </button>
                     
                     <!-- Delete Configuration -->
                     <form method="POST" action="{{ url_for('git.delete_webhook_config', id=repositorio.id) }}" 
                           onsubmit="return confirm('⚠️ ¿Eliminar completamente la configuración del webhook?\n\nEsta acción no se puede deshacer.')">
                         <button type="submit" class="btn btn-outline-danger w-100">
-                            <i class="fas fa-trash"></i> Eliminar Configuración
+                            <i class="pi pi-trash"></i> Eliminar Configuración
                         </button>
                     </form>
                 </div>
@@ -384,7 +384,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="fas fa-qrcode"></i> Código QR - URL del Webhook</h5>
+                <h5 class="modal-title"><i class="pi pi-share-alt"></i> Código QR - URL del Webhook</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body text-center">
@@ -400,13 +400,13 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="fas fa-list"></i> Logs del Webhook</h5>
+                <h5 class="modal-title"><i class="pi pi-list"></i> Logs del Webhook</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div id="webhook-logs">
                     <div class="text-center">
-                        <i class="fas fa-spinner fa-spin"></i> Cargando logs...
+                        <i class="pi pi-spinner pi-spin"></i> Cargando logs...
                     </div>
                 </div>
             </div>
