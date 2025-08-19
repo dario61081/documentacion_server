@@ -224,6 +224,14 @@
             document.documentElement.setAttribute('data-theme', theme);
             try { localStorage.setItem('theme', theme); } catch (e) {}
             updateThemeToggleIcons();
+            // Persist server-side
+            try {
+                fetch('{{ url_for('auth.api_set_preferences') if false else "/auth/api/preferences" }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ theme_preference: theme })
+                });
+            } catch (e) { /* no-op */ }
         }
 
         function toggleTheme() {
@@ -296,12 +304,47 @@
                     document.body.classList.toggle('sidebar-collapsed');
                     var isCollapsed = document.body.classList.contains('sidebar-collapsed');
                     try { localStorage.setItem('sidebar-collapsed', isCollapsed ? '1' : '0'); } catch (e) {}
+                    // Persist server-side
+                    try {
+                        fetch('{{ url_for('auth.api_set_preferences') if false else "/auth/api/preferences" }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ sidebar_collapsed: isCollapsed })
+                        });
+                    } catch (e) { /* no-op */ }
                     updateCollapseIcon();
                 });
             }
             updateCollapseIcon();
             // After Bootstrap JS loads, re-run to ensure tooltips are initialized on first paint
             window.addEventListener('load', function(){ updateCollapseIcon(); });
+        })();
+
+        // Load and apply server-side preferences on first paint
+        (function() {
+            try {
+                fetch('{{ url_for('auth.api_get_preferences') if false else "/auth/api/preferences" }}', { credentials: 'same-origin' })
+                    .then(function(res){ if (!res.ok) throw new Error('prefs'); return res.json(); })
+                    .then(function(prefs){
+                        if (prefs && (prefs.theme_preference === 'light' || prefs.theme_preference === 'dark')) {
+                            // Override local selection with server value
+                            document.documentElement.setAttribute('data-theme', prefs.theme_preference);
+                            try { localStorage.setItem('theme', prefs.theme_preference); } catch (e) {}
+                            updateThemeToggleIcons();
+                        }
+                        if (prefs && typeof prefs.sidebar_collapsed === 'boolean') {
+                            if (prefs.sidebar_collapsed) {
+                                document.body.classList.add('sidebar-collapsed');
+                                try { localStorage.setItem('sidebar-collapsed', '1'); } catch (e) {}
+                            } else {
+                                document.body.classList.remove('sidebar-collapsed');
+                                try { localStorage.setItem('sidebar-collapsed', '0'); } catch (e) {}
+                            }
+                        }
+                        updateCollapseIcon && updateCollapseIcon();
+                    })
+                    .catch(function(){ /* ignore if unauthenticated or error */ });
+            } catch (e) { /* no-op */ }
         })();
 
         // Update ARIA state for theme toggle
@@ -311,6 +354,43 @@
                 var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
                 btn.setAttribute('aria-pressed', (!isDark).toString());
             });
+        });
+
+        // Keyboard shortcuts
+        // t -> toggle theme | \\ -> toggle sidebar collapse
+        document.addEventListener('keydown', function(e) {
+            // Ignore when typing in inputs/textareas or contenteditable
+            var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) {
+                return;
+            }
+            // Theme toggle: key "t"
+            if (e.key === 't' || e.key === 'T') {
+                e.preventDefault();
+                toggleTheme();
+                return;
+            }
+            // Sidebar collapse toggle: backslash \\
+            if (e.key === '\\') {
+                e.preventDefault();
+                var btn = document.getElementById('sidebarCollapseBtn');
+                if (btn) {
+                    btn.click(); // reuse existing handler with persistence
+                } else {
+                    // Fallback if button not present
+                    document.body.classList.toggle('sidebar-collapsed');
+                    var isCollapsed = document.body.classList.contains('sidebar-collapsed');
+                    try { localStorage.setItem('sidebar-collapsed', isCollapsed ? '1' : '0'); } catch (e) {}
+                    try {
+                        fetch('{{ url_for('auth.api_set_preferences') if false else "/auth/api/preferences" }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ sidebar_collapsed: isCollapsed })
+                        });
+                    } catch (e) {}
+                    if (typeof updateCollapseIcon === 'function') updateCollapseIcon();
+                }
+            }
         });
     </script>
     <!-- Bootstrap JS Bundle with Popper -->

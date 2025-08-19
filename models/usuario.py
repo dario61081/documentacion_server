@@ -20,6 +20,9 @@ class Usuario(UserMixin, db.Model):
     apellido = db.Column(db.String(100), nullable=False)
     avatar = db.Column(db.String(255), nullable=True)  # Ruta del archivo de avatar
     activo = db.Column(db.Boolean, default=True)
+    # Preferencias de UI
+    theme_preference = db.Column(db.String(10), nullable=True)  # 'light' | 'dark'
+    sidebar_collapsed = db.Column(db.Boolean, default=False)
     ultimo_login = db.Column(db.DateTime)
     fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow)
     fecha_actualizacion = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -93,6 +96,8 @@ class Usuario(UserMixin, db.Model):
             'avatar_url': self.get_avatar_url(),
             'initials': self.get_initials(),
             'activo': self.activo,
+            'theme_preference': self.theme_preference,
+            'sidebar_collapsed': self.sidebar_collapsed,
             'ultimo_login': self.ultimo_login.isoformat() if self.ultimo_login else None,
             'roles': [rol.nombre for rol in self.roles],
             'permisos': self.get_permissions(),

@@ -11,6 +11,10 @@
   /* Sidebar layout */
   --sidebar-width: 280px;
   --sidebar-collapsed-width: 72px;
+  /* Icon sizing */
+  --icon-size: 1rem; /* default icons */
+  --sidebar-icon-size: 1.1rem; /* sidebar specific */
+  --sidebar-icon-gap: 0.5rem;
 
   /* Abstract background art for light mode (soft pastel greys) */
   --fiori-background-art:
@@ -44,12 +48,21 @@
   z-index: 1000;
 }
 
+.pi {
+  font-size: var(--icon-size);
+}
+
 .fiori-sidebar .nav-link {
   color: var(--fiori-text-secondary);
   padding: 0.75rem 1.5rem;
   border-radius: 0;
   border-left: 3px solid transparent;
   transition: all 0.2s;
+}
+
+.fiori-sidebar .nav-link i {
+  font-size: var(--sidebar-icon-size);
+  margin-right: var(--sidebar-icon-gap);
 }
 
 .fiori-sidebar .nav-link:hover,
@@ -85,8 +98,13 @@ body.sidebar-collapsed .fiori-sidebar .nav-link {
   justify-content: center;
 }
 body.sidebar-collapsed .fiori-sidebar .nav-link i {
-  font-size: 1.1rem; /* keep icon readable */
+  font-size: var(--sidebar-icon-size); /* keep icon readable */
   margin-right: 0; /* remove gap when collapsed */
+}
+
+/* Sidebar header border: hide in collapsed for compact look */
+body.sidebar-collapsed .fiori-sidebar .border-bottom {
+  border-bottom: none !important;
 }
 
 /* Sidebar footer collapsed: show only avatar */
@@ -233,6 +251,18 @@ h1, h2, h3, h4, h5, h6 {
   border-color: #1f2937;
 }
 
+:root[data-theme='dark'] .modal-content {
+  background-color: var(--fiori-surface);
+  color: var(--fiori-text-primary);
+  border-color: #1f2937;
+  box-shadow: var(--fiori-shadow);
+}
+:root[data-theme='dark'] .modal-header,
+:root[data-theme='dark'] .modal-footer {
+  background-color: #0b1220;
+  border-color: #1f2937;
+}
+
 :root[data-theme='dark'] hr {
   color: #1f2937;
   background-color: #1f2937;
@@ -272,6 +302,19 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-fiori:hover {
   background-color: var(--fiori-accent);
+}
+
+:root[data-theme='dark'] .badge {
+  background-color: #0b1220;
+  color: var(--fiori-text-primary);
+  border: 1px solid #1f2937;
+}
+:root[data-theme='dark'] .badge.bg-primary,
+:root[data-theme='dark'] .badge.bg-success,
+:root[data-theme='dark'] .badge.bg-danger,
+:root[data-theme='dark'] .badge.bg-warning,
+:root[data-theme='dark'] .badge.bg-info {
+  color: #0b1220; /* readable on bright badge backgrounds */
 }
 
 /* Forms - clean and spacious */
