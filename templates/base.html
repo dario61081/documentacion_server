@@ -19,137 +19,93 @@
     <!-- Theme Styles -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/primeicons/primeicons.css" rel="stylesheet">
     <!-- Fiori Theme -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/fiori.css') }}">
     
-    <style>
-        /* Modern sidebar */
-        .fiori-sidebar {
-            background: var(--fiori-surface);
-            box-shadow: var(--fiori-shadow-raised);
-            width: 280px;
-            transition: transform 0.3s ease;
-            z-index: 1000;
-        }
-        
-        .fiori-sidebar .nav-link {
-            color: var(--fiori-text-secondary);
-            padding: 0.75rem 1.5rem;
-            border-radius: 0;
-            border-left: 3px solid transparent;
-            transition: all 0.2s;
-        }
-        
-        .fiori-sidebar .nav-link:hover,
-        .fiori-sidebar .nav-link.active {
-            background-color: rgba(10, 58, 109, 0.05);
-            color: var(--fiori-primary);
-            border-left-color: var(--fiori-primary);
-        }
-        
-        /* Content area */
-        .fiori-content {
-            padding: 2rem;
-            transition: margin-left 0.3s ease;
-        }
-        
-        @media (max-width: 767.98px) {
-            .fiori-sidebar {
-                transform: translateX(-100%);
-            }
-            .fiori-sidebar.mobile-open {
-                transform: translateX(0);
-            }
-            .fiori-content {
-                padding: 1rem;
-            }
-        }
-        
-        /* Card hover effect */
-        .fiori-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-        }
-    </style>
+    
     {% block head %}{% endblock %}
 </head>
 <body class="d-flex">
     <!-- Modern Sidebar -->
     <div class="fiori-sidebar position-fixed h-100 d-flex flex-column">
         <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
-            <div>
+            <div class="sidebar-brand">
                 <h3 class="mb-0">SGP</h3>
                 <small class="text-muted">Sistema de Gestión</small>
             </div>
-            <button class="btn btn-sm theme-toggle" type="button" title="Cambiar tema">
-                <i class="fas fa-moon"></i>
-            </button>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm" id="sidebarCollapseBtn" type="button" title="Colapsar menú" aria-label="Colapsar menú">
+                    <i class="pi pi-angle-left"></i>
+                </button>
+                <button class="btn btn-sm theme-toggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">
+                    <i class="pi pi-moon"></i>
+                </button>
+            </div>
         </div>
         <nav class="flex-grow-1 mt-3">
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link active" href="{{ url_for('main.dashboard') }}">
-                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    <a class="nav-link active" href="{{ url_for('main.dashboard') }}" title="Dashboard">
+                        <i class="pi pi-chart-bar me-2"></i> Dashboard
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('empresa.index') }}">
-                        <i class="fas fa-building me-2"></i> Empresas
+                    <a class="nav-link" href="{{ url_for('empresa.index') }}" title="Empresas">
+                        <i class="pi pi-building me-2"></i> Empresas
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('proyecto.index') }}">
-                        <i class="fas fa-project-diagram me-2"></i> Proyectos
+                    <a class="nav-link" href="{{ url_for('proyecto.index') }}" title="Proyectos">
+                        <i class="pi pi-sitemap me-2"></i> Proyectos
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('tarea.index') }}">
-                        <i class="fas fa-tasks me-2"></i> Tareas
+                    <a class="nav-link" href="{{ url_for('tarea.index') }}" title="Tareas">
+                        <i class="pi pi-list-check me-2"></i> Tareas
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('agenda.index') }}">
-                        <i class="fas fa-calendar me-2"></i> Agenda
+                    <a class="nav-link" href="{{ url_for('agenda.index') }}" title="Agenda">
+                        <i class="pi pi-calendar me-2"></i> Agenda
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('agenda.calendario') }}">
-                        <i class="fas fa-calendar-alt me-2"></i> Calendario
+                    <a class="nav-link" href="{{ url_for('agenda.calendario') }}" title="Calendario">
+                        <i class="pi pi-calendar me-2"></i> Calendario
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('git.repositorios') }}">
-                        <i class="fab fa-git-alt me-2"></i> Git Integration
+                    <a class="nav-link" href="{{ url_for('git.repositorios') }}" title="Git Integration">
+                        <i class="pi pi-github me-2"></i> Git Integration
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('git.issues') }}">
-                        <i class="fas fa-bug me-2"></i> Issues Git
+                    <a class="nav-link" href="{{ url_for('git.issues') }}" title="Issues Git">
+                        <i class="pi pi-exclamation-circle me-2"></i> Issues Git
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('facturacion.index') }}">
-                        <i class="fas fa-file-invoice me-2"></i> Facturación
+                    <a class="nav-link" href="{{ url_for('facturacion.index') }}" title="Facturación">
+                        <i class="pi pi-file me-2"></i> Facturación
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('documentacion.index') }}">
-                        <i class="fas fa-book me-2"></i> Documentación
+                    <a class="nav-link" href="{{ url_for('documentacion.index') }}" title="Documentación">
+                        <i class="pi pi-book me-2"></i> Documentación
                     </a>
                 </li>
                 {% if current_user.is_authenticated and current_user.has_permission('usuario.view') %}
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('auth.usuarios') }}">
-                        <i class="fas fa-users me-2"></i> Usuarios
+                    <a class="nav-link" href="{{ url_for('auth.usuarios') }}" title="Usuarios">
+                        <i class="pi pi-users me-2"></i> Usuarios
                     </a>
                 </li>
                 {% endif %}
                 {% if current_user.is_authenticated and current_user.has_permission('rol.view') %}
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('auth.roles') }}">
-                        <i class="fas fa-user-shield me-2"></i> Roles
+                    <a class="nav-link" href="{{ url_for('auth.roles') }}" title="Roles">
+                        <i class="pi pi-shield me-2"></i> Roles
                     </a>
                 </li>
                 {% endif %}
@@ -157,21 +113,21 @@
                 <!-- Separador y logout en sidebar -->
                 {% if current_user.is_authenticated %}
                 <li class="nav-item mt-3 pt-3 border-top">
-                    <a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">
-                        <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                    <a class="nav-link text-danger" href="{{ url_for('auth.logout') }}" title="Cerrar Sesión">
+                        <i class="pi pi-sign-out me-2"></i> Cerrar Sesión
                     </a>
                 </li>
                 {% endif %}
             </ul>
         </nav>
-        <div class="p-3 border-top">
+        <div class="p-3 border-top sidebar-footer">
             {% if current_user.is_authenticated %}
             <div class="dropdown">
                 <div class="d-flex align-items-center dropdown-toggle" data-bs-toggle="dropdown" style="cursor: pointer;">
                     <img src="{{ current_user.get_avatar_url() }}" 
-                         alt="Avatar" 
-                         class="rounded-circle me-3"
-                         style="width: 40px; height: 40px; object-fit: cover;">
+                             class="rounded-circle me-2"
+                             style="width: 32px; height: 32px; object-fit: cover;"
+                             title="{{ current_user.nombre_completo }}" aria-label="{{ current_user.nombre_completo }}">
                     <div class="flex-grow-1">
                         <h6 class="mb-0">{{ current_user.nombre }}</h6>
                         <small class="text-muted">
@@ -200,17 +156,17 @@
                     </li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="{{ url_for('auth.perfil') }}">
-                        <i class="fas fa-user me-2"></i> Mi Perfil
+                        <i class="pi pi-user me-2"></i> Mi Perfil
                     </a></li>
                     <li><a class="dropdown-item" href="{{ url_for('auth.editar_perfil') }}">
-                        <i class="fas fa-edit me-2"></i> Editar Perfil
+                        <i class="pi pi-pencil me-2"></i> Editar Perfil
                     </a></li>
                     <li><a class="dropdown-item" href="{{ url_for('auth.cambiar_password') }}">
-                        <i class="fas fa-key me-2"></i> Cambiar Contraseña
+                        <i class="pi pi-key me-2"></i> Cambiar Contraseña
                     </a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
-                        <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                        <i class="pi pi-sign-out me-2"></i> Cerrar Sesión
                     </a></li>
                 </ul>
             </div>
@@ -219,17 +175,17 @@
     </div>
 
     <!-- Main Content -->
-    <div class="fiori-content flex-grow-1" style="margin-left: 280px;">
+    <div class="fiori-content flex-grow-1">
         <!-- Mobile Header -->
         <header class="fiori-navbar d-md-none mb-4">
             <div class="d-flex justify-content-between align-items-center">
-                <button class="btn btn-sm" id="sidebarToggle">
-                    <i class="fas fa-bars"></i>
+                <button class="btn btn-sm" id="sidebarToggle" aria-label="Abrir menú">
+                    <i class="pi pi-bars"></i>
                 </button>
                 <h4 class="mb-0">SGP</h4>
                 <div class="d-flex align-items-center gap-2">
-                    <button class="btn btn-sm theme-toggle" type="button" title="Cambiar tema">
-                        <i class="fas fa-moon"></i>
+                    <button class="btn btn-sm theme-toggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">
+                        <i class="pi pi-moon"></i>
                     </button>
                     {% if current_user.is_authenticated %}
                     <span class="me-2">{{ current_user.nombre.split()[0] }}</span>
@@ -268,6 +224,14 @@
             document.documentElement.setAttribute('data-theme', theme);
             try { localStorage.setItem('theme', theme); } catch (e) {}
             updateThemeToggleIcons();
+            // Persist server-side
+            try {
+                fetch('{{ url_for('auth.api_set_preferences') if false else "/auth/api/preferences" }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ theme_preference: theme })
+                });
+            } catch (e) { /* no-op */ }
         }
 
         function toggleTheme() {
@@ -278,7 +242,7 @@
         function updateThemeToggleIcons() {
             var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
             document.querySelectorAll('.theme-toggle i').forEach(function(icon) {
-                icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+                icon.className = isDark ? 'pi pi-sun' : 'pi pi-moon';
             });
         }
 
@@ -288,6 +252,146 @@
 
         // Initialize icons on load
         updateThemeToggleIcons();
+
+        // Sidebar collapse logic (desktop)
+        (function() {
+            var collapsed = false;
+            try { collapsed = localStorage.getItem('sidebar-collapsed') === '1'; } catch (e) {}
+            if (collapsed) {
+                document.body.classList.add('sidebar-collapsed');
+            }
+            // Initialize tooltips depending on collapsed state
+            function setTooltipsEnabled(enable) {
+                if (!window.bootstrap) { return; }
+                var tooltipTargets = [];
+                document.querySelectorAll('.fiori-sidebar .nav-link').forEach(function(el){ tooltipTargets.push(el); });
+                var avatar = document.querySelector('.sidebar-footer img');
+                if (avatar) tooltipTargets.push(avatar);
+
+                if (enable) {
+                    tooltipTargets.forEach(function(el){
+                        // Ensure attribute present for Bootstrap tooltip
+                        if (!el.getAttribute('data-bs-toggle')) el.setAttribute('data-bs-toggle', 'tooltip');
+                        // Initialize if not already
+                        if (!el._tooltipInstance) {
+                            el._tooltipInstance = new bootstrap.Tooltip(el, { placement: 'right', trigger: 'hover focus' });
+                        }
+                    });
+                } else {
+                    tooltipTargets.forEach(function(el){
+                        if (el._tooltipInstance) {
+                            el._tooltipInstance.dispose();
+                            el._tooltipInstance = null;
+                        }
+                        el.removeAttribute('data-bs-toggle');
+                    });
+                }
+            }
+
+            function updateCollapseIcon() {
+                var isCollapsed = document.body.classList.contains('sidebar-collapsed');
+                var icon = document.querySelector('#sidebarCollapseBtn i');
+                if (icon) icon.className = isCollapsed ? 'pi pi-angle-right' : 'pi pi-angle-left';
+                // Enable tooltips only when collapsed
+                setTooltipsEnabled(isCollapsed);
+                // Update ARIA
+                var btn = document.getElementById('sidebarCollapseBtn');
+                if (btn) btn.setAttribute('aria-expanded', (!isCollapsed).toString());
+            }
+            var btn = document.getElementById('sidebarCollapseBtn');
+            if (btn) {
+                btn.addEventListener('click', function() {
+                    document.body.classList.toggle('sidebar-collapsed');
+                    var isCollapsed = document.body.classList.contains('sidebar-collapsed');
+                    try { localStorage.setItem('sidebar-collapsed', isCollapsed ? '1' : '0'); } catch (e) {}
+                    // Persist server-side
+                    try {
+                        fetch('{{ url_for('auth.api_set_preferences') if false else "/auth/api/preferences" }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ sidebar_collapsed: isCollapsed })
+                        });
+                    } catch (e) { /* no-op */ }
+                    updateCollapseIcon();
+                });
+            }
+            updateCollapseIcon();
+            // After Bootstrap JS loads, re-run to ensure tooltips are initialized on first paint
+            window.addEventListener('load', function(){ updateCollapseIcon(); });
+        })();
+
+        // Load and apply server-side preferences on first paint
+        (function() {
+            try {
+                fetch('{{ url_for('auth.api_get_preferences') if false else "/auth/api/preferences" }}', { credentials: 'same-origin' })
+                    .then(function(res){ if (!res.ok) throw new Error('prefs'); return res.json(); })
+                    .then(function(prefs){
+                        if (prefs && (prefs.theme_preference === 'light' || prefs.theme_preference === 'dark')) {
+                            // Override local selection with server value
+                            document.documentElement.setAttribute('data-theme', prefs.theme_preference);
+                            try { localStorage.setItem('theme', prefs.theme_preference); } catch (e) {}
+                            updateThemeToggleIcons();
+                        }
+                        if (prefs && typeof prefs.sidebar_collapsed === 'boolean') {
+                            if (prefs.sidebar_collapsed) {
+                                document.body.classList.add('sidebar-collapsed');
+                                try { localStorage.setItem('sidebar-collapsed', '1'); } catch (e) {}
+                            } else {
+                                document.body.classList.remove('sidebar-collapsed');
+                                try { localStorage.setItem('sidebar-collapsed', '0'); } catch (e) {}
+                            }
+                        }
+                        updateCollapseIcon && updateCollapseIcon();
+                    })
+                    .catch(function(){ /* ignore if unauthenticated or error */ });
+            } catch (e) { /* no-op */ }
+        })();
+
+        // Update ARIA state for theme toggle
+        document.querySelectorAll('.theme-toggle').forEach(function(btn){
+            btn.setAttribute('aria-pressed', (document.documentElement.getAttribute('data-theme') === 'dark').toString());
+            btn.addEventListener('click', function(){
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                btn.setAttribute('aria-pressed', (!isDark).toString());
+            });
+        });
+
+        // Keyboard shortcuts
+        // t -> toggle theme | \\ -> toggle sidebar collapse
+        document.addEventListener('keydown', function(e) {
+            // Ignore when typing in inputs/textareas or contenteditable
+            var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) {
+                return;
+            }
+            // Theme toggle: key "t"
+            if (e.key === 't' || e.key === 'T') {
+                e.preventDefault();
+                toggleTheme();
+                return;
+            }
+            // Sidebar collapse toggle: backslash \\
+            if (e.key === '\\') {
+                e.preventDefault();
+                var btn = document.getElementById('sidebarCollapseBtn');
+                if (btn) {
+                    btn.click(); // reuse existing handler with persistence
+                } else {
+                    // Fallback if button not present
+                    document.body.classList.toggle('sidebar-collapsed');
+                    var isCollapsed = document.body.classList.contains('sidebar-collapsed');
+                    try { localStorage.setItem('sidebar-collapsed', isCollapsed ? '1' : '0'); } catch (e) {}
+                    try {
+                        fetch('{{ url_for('auth.api_set_preferences') if false else "/auth/api/preferences" }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ sidebar_collapsed: isCollapsed })
+                        });
+                    } catch (e) {}
+                    if (typeof updateCollapseIcon === 'function') updateCollapseIcon();
+                }
+            }
+        });
     </script>
     <!-- Bootstrap JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>

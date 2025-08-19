@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
 from models import db, Usuario, Rol, Permiso
 from forms.auth_forms import LoginForm, RegistroForm, CambiarPasswordForm, UsuarioForm, RolForm, EditarPerfilForm
@@ -273,3 +273,41 @@ def api_permisos():
     """API para obtener permisos"""
     permisos = Permiso.query.all()
     return jsonify([permiso.to_dict() for permiso in permisos])
+
+# =====================
+# Preferencias de Usuario (API)
+# =====================
+
+@auth_bp.route('/api/preferences', methods=['GET'])
+@login_required
+def api_get_preferences():
+    """Obtiene las preferencias del usuario autenticado"""
+    prefs = {
+        'theme_preference': current_user.theme_preference,
+        'sidebar_collapsed': bool(current_user.sidebar_collapsed),
+    }
+    return jsonify(prefs)
+
+@auth_bp.route('/api/preferences', methods=['POST'])
+@login_required
+def api_set_preferences():
+    """Actualiza parcial o totalmente las preferencias del usuario autenticado"""
+    data = request.get_json(silent=True) or {}
+    changed = False
+    theme = data.get('theme_preference')
+    if theme in ('light', 'dark'):
+        current_user.theme_preference = theme
+        changed = True
+    if 'sidebar_collapsed' in data:
+        try:
+            current_user.sidebar_collapsed = bool(data['sidebar_collapsed'])
+            changed = True
+        except Exception:
+            pass
+    if changed:
+        db.session.commit()
+    return jsonify({
+        'ok': True,
+        'theme_preference': current_user.theme_preference,
+        'sidebar_collapsed': bool(current_user.sidebar_collapsed)
+    })

@@ -8,6 +8,21 @@
   --fiori-text-primary: #1a2a3a;
   --fiori-text-secondary: #4a5a6a;
   
+  /* Sidebar layout */
+  --sidebar-width: 280px;
+  --sidebar-collapsed-width: 72px;
+  /* Icon sizing */
+  --icon-size: 1rem; /* default icons */
+  --sidebar-icon-size: 1.1rem; /* sidebar specific */
+  --sidebar-icon-gap: 0.5rem;
+
+  /* Abstract background art for light mode (soft pastel greys) */
+  --fiori-background-art:
+    radial-gradient(1200px 600px at -10% -20%, rgba(210, 216, 222, 0.35), rgba(255,255,255,0) 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(200, 206, 214, 0.30), rgba(255,255,255,0) 60%),
+    radial-gradient(800px 400px at 50% 120%, rgba(225, 230, 236, 0.35), rgba(255,255,255,0) 60%),
+    linear-gradient(120deg, #f3f4f6, #eef2f7);
+  
   /* Typography adjustments */
   --fiori-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --fiori-font-size: 1rem; /* 16px for better readability */
@@ -24,6 +39,131 @@
   --fiori-shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
+/* Sidebar styles */
+.fiori-sidebar {
+  background: var(--fiori-surface);
+  box-shadow: var(--fiori-shadow-raised);
+  width: var(--sidebar-width);
+  transition: width 0.2s ease, transform 0.3s ease;
+  z-index: 1000;
+}
+
+.pi {
+  font-size: var(--icon-size);
+}
+
+.fiori-sidebar .nav-link {
+  color: var(--fiori-text-secondary);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0;
+  border-left: 3px solid transparent;
+  transition: all 0.2s;
+}
+
+.fiori-sidebar .nav-link i {
+  font-size: var(--sidebar-icon-size);
+  margin-right: var(--sidebar-icon-gap);
+}
+
+.fiori-sidebar .nav-link:hover,
+.fiori-sidebar .nav-link.active {
+  background-color: rgba(10, 58, 109, 0.05);
+  color: var(--fiori-primary);
+  border-left-color: var(--fiori-primary);
+}
+
+/* Content area */
+.fiori-content {
+  padding: 2rem;
+  transition: margin-left 0.2s ease;
+  margin-left: var(--sidebar-width);
+}
+
+/* Collapsed sidebar (desktop) */
+body.sidebar-collapsed .fiori-sidebar {
+  width: var(--sidebar-collapsed-width);
+}
+body.sidebar-collapsed .fiori-content {
+  margin-left: var(--sidebar-collapsed-width);
+}
+body.sidebar-collapsed .sidebar-brand {
+  display: none; /* hide brand when collapsed */
+}
+body.sidebar-collapsed .fiori-sidebar .nav-link {
+  font-size: 0; /* hide text without extra markup */
+  text-indent: 0;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  display: flex;
+  justify-content: center;
+}
+body.sidebar-collapsed .fiori-sidebar .nav-link i {
+  font-size: var(--sidebar-icon-size); /* keep icon readable */
+  margin-right: 0; /* remove gap when collapsed */
+}
+
+/* Sidebar header border: hide in collapsed for compact look */
+body.sidebar-collapsed .fiori-sidebar .border-bottom {
+  border-bottom: none !important;
+}
+
+/* Sidebar footer collapsed: show only avatar */
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle {
+  justify-content: center;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle::after {
+  display: none;
+}
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle img {
+  width: 40px !important;
+  height: 40px !important;
+  margin-right: 0 !important;
+}
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle .fw-bold,
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle small,
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle .flex-grow-1 {
+  display: none;
+}
+
+/* Mobile behavior */
+@media (max-width: 767.98px) {
+  .fiori-sidebar {
+    transform: translateX(-100%);
+  }
+  .fiori-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .fiori-content {
+    padding: 1rem;
+    margin-left: 0 !important;
+  }
+}
+
+/* Card hover effect */
+.fiori-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .fiori-card:hover {
+    transform: none;
+    box-shadow: var(--fiori-shadow);
+  }
+  body {
+    background-attachment: scroll, scroll, scroll, scroll;
+  }
+}
+
 /* Dark theme overrides */
 :root[data-theme='dark'] {
   --fiori-primary: #4da3ff; /* slightly brighter in dark */
@@ -35,11 +175,22 @@
 
   --fiori-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
   --fiori-shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.7);
+  
+  /* Abstract background art for dark mode (soft slate greys) */
+  --fiori-background-art:
+    radial-gradient(1200px 600px at -10% -20%, rgba(45, 55, 72, 0.45), rgba(17, 24, 39, 0) 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(31, 41, 55, 0.40), rgba(17, 24, 39, 0) 60%),
+    radial-gradient(800px 400px at 50% 120%, rgba(55, 65, 81, 0.35), rgba(17, 24, 39, 0) 60%),
+    linear-gradient(120deg, #0b1220, #0f172a);
 }
 
 /* Base styles */
 body {
+  /* Layer subtle abstract gradients behind the base background */
+  background-image: var(--fiori-background-art);
   background-color: var(--fiori-background);
+  background-attachment: fixed, fixed, fixed, fixed; /* parallax-like subtlety */
+  background-size: cover, cover, cover, cover;
   color: var(--fiori-text-primary);
   font-family: var(--fiori-font-family);
   font-size: var(--fiori-font-size);
@@ -100,6 +251,18 @@ h1, h2, h3, h4, h5, h6 {
   border-color: #1f2937;
 }
 
+:root[data-theme='dark'] .modal-content {
+  background-color: var(--fiori-surface);
+  color: var(--fiori-text-primary);
+  border-color: #1f2937;
+  box-shadow: var(--fiori-shadow);
+}
+:root[data-theme='dark'] .modal-header,
+:root[data-theme='dark'] .modal-footer {
+  background-color: #0b1220;
+  border-color: #1f2937;
+}
+
 :root[data-theme='dark'] hr {
   color: #1f2937;
   background-color: #1f2937;
@@ -139,6 +302,19 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-fiori:hover {
   background-color: var(--fiori-accent);
+}
+
+:root[data-theme='dark'] .badge {
+  background-color: #0b1220;
+  color: var(--fiori-text-primary);
+  border: 1px solid #1f2937;
+}
+:root[data-theme='dark'] .badge.bg-primary,
+:root[data-theme='dark'] .badge.bg-success,
+:root[data-theme='dark'] .badge.bg-danger,
+:root[data-theme='dark'] .badge.bg-warning,
+:root[data-theme='dark'] .badge.bg-info {
+  color: #0b1220; /* readable on bright badge backgrounds */
 }
 
 /* Forms - clean and spacious */
