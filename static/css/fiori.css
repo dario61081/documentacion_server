@@ -40,7 +40,7 @@
   background: var(--fiori-surface);
   box-shadow: var(--fiori-shadow-raised);
   width: var(--sidebar-width);
-  transition: transform 0.3s ease;
+  transition: width 0.2s ease, transform 0.3s ease;
   z-index: 1000;
 }
 
@@ -62,7 +62,7 @@
 /* Content area */
 .fiori-content {
   padding: 2rem;
-  transition: margin-left 0.3s ease;
+  transition: margin-left 0.2s ease;
   margin-left: var(--sidebar-width);
 }
 
@@ -128,6 +128,22 @@ body.sidebar-collapsed .sidebar-footer .dropdown-toggle .flex-grow-1 {
   transform: translateY(-5px);
   box-shadow: 0 10px 20px rgba(0,0,0,0.1);
   transition: all 0.3s ease;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .fiori-card:hover {
+    transform: none;
+    box-shadow: var(--fiori-shadow);
+  }
+  body {
+    background-attachment: scroll, scroll, scroll, scroll;
+  }
 }
 
 /* Dark theme overrides */

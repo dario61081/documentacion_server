@@ -255,6 +255,7 @@
             }
             // Initialize tooltips depending on collapsed state
             function setTooltipsEnabled(enable) {
+                if (!window.bootstrap) { return; }
                 var tooltipTargets = [];
                 document.querySelectorAll('.fiori-sidebar .nav-link').forEach(function(el){ tooltipTargets.push(el); });
                 var avatar = document.querySelector('.sidebar-footer img');
@@ -300,6 +301,8 @@
                 });
             }
             updateCollapseIcon();
+            // After Bootstrap JS loads, re-run to ensure tooltips are initialized on first paint
+            window.addEventListener('load', function(){ updateCollapseIcon(); });
         })();
 
         // Update ARIA state for theme toggle
