@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
+from sqlalchemy import or_
+from sqlalchemy.orm import joinedload
 from models import db, Usuario, Rol, Permiso
 from forms.auth_forms import LoginForm, RegistroForm, CambiarPasswordForm, UsuarioForm, RolForm, EditarPerfilForm
 from datetime import datetime
@@ -194,19 +196,29 @@ def usuarios():
     page = request.args.get('page', 1, type=int)
     activo_filter = request.args.get('activo', '')
     rol_filter = request.args.get('rol', '')
+    q = (request.args.get('q', '') or '').strip()
     
-    query = Usuario.query
+    # Eager loading de roles para evitar N+1
+    query = Usuario.query.options(joinedload(Usuario.roles))
     
     if activo_filter:
         query = query.filter_by(activo=activo_filter == 'true')
     if rol_filter:
         query = query.join(Usuario.roles).filter(Rol.nombre == rol_filter)
+    if q:
+        like = f"%{q}%"
+        query = query.filter(or_(
+            Usuario.username.ilike(like),
+            Usuario.nombre.ilike(like),
+            Usuario.apellido.ilike(like),
+            Usuario.email.ilike(like)
+        ))
     
     usuarios = query.order_by(Usuario.fecha_creacion.desc()).paginate(
         page=page, per_page=15, error_out=False)
     
     roles = Rol.query.filter_by(activo=True).all()
-    return render_template('auth/usuarios.html', usuarios=usuarios, roles=roles)
+    return render_template('auth/usuarios.html', usuarios=usuarios, roles=roles, q=q, activo_filter=activo_filter, rol_filter=rol_filter)
 
 @auth_bp.route('/usuarios/<int:id>')
 @login_required
