@@ -1,4 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify
+import io
+import csv
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
@@ -194,9 +196,13 @@ def cambiar_password():
 def usuarios():
     """Lista de usuarios"""
     page = request.args.get('page', 1, type=int)
+    per_page = max(1, min(request.args.get('per_page', 15, type=int), 100))
     activo_filter = request.args.get('activo', '')
     rol_filter = request.args.get('rol', '')
     q = (request.args.get('q', '') or '').strip()
+    sort = (request.args.get('sort', 'fecha_creacion') or 'fecha_creacion').strip()
+    direction = (request.args.get('dir', 'desc') or 'desc').lower()
+    export = (request.args.get('export', '') or '').lower()
     
     # Eager loading de roles para evitar N+1
     query = Usuario.query.options(joinedload(Usuario.roles))
@@ -213,12 +219,58 @@ def usuarios():
             Usuario.apellido.ilike(like),
             Usuario.email.ilike(like)
         ))
-    
-    usuarios = query.order_by(Usuario.fecha_creacion.desc()).paginate(
-        page=page, per_page=15, error_out=False)
+    # Orden permitido
+    order_map = {
+        'username': Usuario.username,
+        'nombre': Usuario.nombre,
+        'apellido': Usuario.apellido,
+        'email': Usuario.email,
+        'fecha_creacion': Usuario.fecha_creacion,
+        'ultimo_login': Usuario.ultimo_login,
+        'activo': Usuario.activo,
+    }
+    col = order_map.get(sort, Usuario.fecha_creacion)
+    if direction == 'asc':
+        query = query.order_by(col.asc())
+    else:
+        query = query.order_by(col.desc())
+
+    # Export CSV sin paginar
+    if export == 'csv':
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(['ID', 'Username', 'Nombre', 'Apellido', 'Email', 'Activo', 'Último login', 'Creado', 'Roles'])
+        for u in query.all():
+            writer.writerow([
+                u.id,
+                u.username or '',
+                u.nombre or '',
+                u.apellido or '',
+                u.email or '',
+                'sí' if u.activo else 'no',
+                (u.ultimo_login.isoformat() if getattr(u, 'ultimo_login', None) else ''),
+                (u.fecha_creacion.isoformat() if getattr(u, 'fecha_creacion', None) else ''),
+                ', '.join(sorted([r.nombre for r in (u.roles or [])]))
+            ])
+        resp = request.make_response(output.getvalue())
+        resp.headers['Content-Type'] = 'text/csv; charset=utf-8'
+        resp.headers['Content-Disposition'] = 'attachment; filename=usuarios.csv'
+        return resp
+
+    usuarios = query.paginate(page=page, per_page=per_page, error_out=False)
     
     roles = Rol.query.filter_by(activo=True).all()
-    return render_template('auth/usuarios.html', usuarios=usuarios, roles=roles, q=q, activo_filter=activo_filter, rol_filter=rol_filter)
+    return render_template(
+        'auth/usuarios.html',
+        usuarios=usuarios,
+        roles=roles,
+        q=q,
+        activo_filter=activo_filter,
+        rol_filter=rol_filter,
+        sort=sort,
+        direction=direction,
+        per_page=per_page,
+    )
 
 @auth_bp.route('/usuarios/<int:id>')
 @login_required
@@ -380,6 +432,65 @@ def api_usuarios_delete(uid):
     db.session.delete(usuario)
     db.session.commit()
     return jsonify({'ok': True})
+
+@auth_bp.route('/api/usuarios/bulk', methods=['POST'])
+@login_required
+@permission_required('usuario.edit')
+def api_usuarios_bulk():
+    """Acciones masivas: activar/desactivar, asignar/quitar rol"""
+    data = request.get_json(silent=True) or {}
+    action = (data.get('action') or '').strip()
+    user_ids = data.get('user_ids') or []
+    if not action or not isinstance(user_ids, list) or not user_ids:
+        return jsonify({'ok': False, 'error': 'Parámetros inválidos: action y user_ids son requeridos.'}), 400
+
+    usuarios = Usuario.query.options(joinedload(Usuario.roles)).filter(Usuario.id.in_(user_ids)).all()
+    affected = 0
+
+    def _will_break_last_admin(u: Usuario, removing_admin_role: bool, deactivating: bool):
+        if not u:
+            return False
+        if removing_admin_role or deactivating:
+            return _is_last_active_admin(u)
+        return False
+
+    if action in ('activate', 'deactivate'):
+        new_state = action == 'activate'
+        for u in usuarios:
+            if u.activo == new_state:
+                continue
+            if _will_break_last_admin(u, removing_admin_role=False, deactivating=(not new_state)):
+                return jsonify({'ok': False, 'error': f'No se puede desactivar al último administrador activo (usuario id {u.id}).'}), 400
+            u.activo = new_state
+            affected += 1
+        db.session.commit()
+        return jsonify({'ok': True, 'affected': affected})
+
+    elif action in ('add_role', 'remove_role'):
+        role_id = data.get('role_id')
+        if not role_id:
+            return jsonify({'ok': False, 'error': 'role_id es requerido para esta acción.'}), 400
+        rol = Rol.query.get(role_id)
+        if not rol or not rol.activo:
+            return jsonify({'ok': False, 'error': 'Rol no encontrado o inactivo.'}), 404
+        for u in usuarios:
+            has = any(r.id == rol.id for r in u.roles)
+            if action == 'add_role':
+                if not has:
+                    u.roles.append(rol)
+                    affected += 1
+            else:  # remove_role
+                if has:
+                    removing_admin = (rol.nombre == 'admin')
+                    if _will_break_last_admin(u, removing_admin_role=removing_admin, deactivating=False):
+                        return jsonify({'ok': False, 'error': f'No se puede quitar el rol admin del último administrador activo (usuario id {u.id}).'}), 400
+                    u.roles = [r for r in u.roles if r.id != rol.id]
+                    affected += 1
+        db.session.commit()
+        return jsonify({'ok': True, 'affected': affected})
+
+    else:
+        return jsonify({'ok': False, 'error': 'Acción no soportada.'}), 400
 
 @auth_bp.route('/api/roles', methods=['POST'])
 @login_required
