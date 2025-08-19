@@ -287,6 +287,159 @@ def api_permisos():
     return jsonify([permiso.to_dict() for permiso in permisos])
 
 # =====================
+# API CRUD JSON Usuarios y Roles (seguro)
+# =====================
+
+def _count_active_admins():
+    admin_role = Rol.query.filter_by(nombre='admin', activo=True).first()
+    if not admin_role:
+        return 0
+    return Usuario.query.join(Usuario.roles).filter(
+        Rol.id == admin_role.id,
+        Usuario.activo.is_(True)
+    ).count()
+
+def _is_last_active_admin(usuario: Usuario):
+    if not usuario.activo:
+        return False
+    admin_role = Rol.query.filter_by(nombre='admin', activo=True).first()
+    if not admin_role:
+        return False
+    has_admin = any(r.id == admin_role.id for r in usuario.roles)
+    if not has_admin:
+        return False
+    return _count_active_admins() == 1
+
+@auth_bp.route('/api/usuarios', methods=['POST'])
+@login_required
+@permission_required('usuario.create')
+def api_usuarios_create():
+    data = request.get_json(silent=True) or {}
+    required = ['username', 'email', 'nombre', 'apellido', 'password']
+    missing = [k for k in required if not data.get(k)]
+    if missing:
+        return jsonify({'ok': False, 'error': f'Campos requeridos faltantes: {", ".join(missing)}'}), 400
+    if Usuario.query.filter(Usuario.username.ilike(data['username'])).first():
+        return jsonify({'ok': False, 'error': 'El nombre de usuario ya existe.'}), 409
+    if Usuario.query.filter(Usuario.email.ilike(data['email'])).first():
+        return jsonify({'ok': False, 'error': 'El email ya está registrado.'}), 409
+    usuario = Usuario(
+        username=data['username'].strip(),
+        email=data['email'].strip(),
+        nombre=data['nombre'].strip(),
+        apellido=data['apellido'].strip(),
+        activo=bool(data.get('activo', True))
+    )
+    usuario.set_password(data['password'])
+    # Roles opcionales
+    role_ids = data.get('roles', []) or []
+    if role_ids:
+        roles = Rol.query.filter(Rol.id.in_(role_ids), Rol.activo.is_(True)).all()
+        usuario.roles = roles
+    db.session.add(usuario)
+    db.session.commit()
+    return jsonify({'ok': True, 'usuario': usuario.to_dict()}), 201
+
+@auth_bp.route('/api/usuarios/<int:uid>', methods=['PUT'])
+@login_required
+@permission_required('usuario.edit')
+def api_usuarios_update(uid):
+    usuario = Usuario.query.get_or_404(uid)
+    data = request.get_json(silent=True) or {}
+    # Cambios básicos
+    for field in ('username', 'email', 'nombre', 'apellido'):
+        if field in data and isinstance(data[field], str):
+            setattr(usuario, field, data[field].strip())
+    if 'activo' in data:
+        new_activo = bool(data['activo'])
+        if not new_activo and _is_last_active_admin(usuario):
+            return jsonify({'ok': False, 'error': 'No se puede desactivar al último administrador activo.'}), 400
+        usuario.activo = new_activo
+    if 'password' in data and data['password']:
+        usuario.set_password(data['password'])
+    # Actualización de roles
+    if 'roles' in data and isinstance(data['roles'], list):
+        role_ids = data['roles']
+        roles = Rol.query.filter(Rol.id.in_(role_ids), Rol.activo.is_(True)).all()
+        # Salvaguarda: no quitar admin si es el último admin activo
+        admin_role = Rol.query.filter_by(nombre='admin', activo=True).first()
+        if admin_role and _is_last_active_admin(usuario):
+            if not any(r.id == admin_role.id for r in roles):
+                return jsonify({'ok': False, 'error': 'No se puede quitar el rol admin del último administrador activo.'}), 400
+        usuario.roles = roles
+    db.session.commit()
+    return jsonify({'ok': True, 'usuario': usuario.to_dict()})
+
+@auth_bp.route('/api/usuarios/<int:uid>', methods=['DELETE'])
+@login_required
+@permission_required('usuario.delete')
+def api_usuarios_delete(uid):
+    usuario = Usuario.query.get_or_404(uid)
+    if _is_last_active_admin(usuario):
+        return jsonify({'ok': False, 'error': 'No se puede eliminar al último administrador activo.'}), 400
+    db.session.delete(usuario)
+    db.session.commit()
+    return jsonify({'ok': True})
+
+@auth_bp.route('/api/roles', methods=['POST'])
+@login_required
+@permission_required('rol.create')
+def api_roles_create():
+    data = request.get_json(silent=True) or {}
+    nombre = (data.get('nombre') or '').strip()
+    if not nombre:
+        return jsonify({'ok': False, 'error': 'El nombre del rol es requerido.'}), 400
+    if Rol.query.filter_by(nombre=nombre).first():
+        return jsonify({'ok': False, 'error': 'El nombre del rol ya está en uso.'}), 409
+    rol = Rol(
+        nombre=nombre,
+        descripcion=(data.get('descripcion') or '').strip(),
+        activo=bool(data.get('activo', True))
+    )
+    permiso_ids = data.get('permisos', []) or []
+    if permiso_ids:
+        permisos = Permiso.query.filter(Permiso.id.in_(permiso_ids)).all()
+        rol.permisos = permisos
+    db.session.add(rol)
+    db.session.commit()
+    return jsonify({'ok': True, 'rol': rol.to_dict()}), 201
+
+@auth_bp.route('/api/roles/<int:rid>', methods=['PUT'])
+@login_required
+@permission_required('rol.edit')
+def api_roles_update(rid):
+    rol = Rol.query.get_or_404(rid)
+    data = request.get_json(silent=True) or {}
+    if 'nombre' in data:
+        nuevo = (data['nombre'] or '').strip()
+        if nuevo and nuevo != rol.nombre:
+            if Rol.query.filter_by(nombre=nuevo).first():
+                return jsonify({'ok': False, 'error': 'El nombre del rol ya está en uso.'}), 409
+            rol.nombre = nuevo
+    if 'descripcion' in data:
+        rol.descripcion = (data['descripcion'] or '').strip()
+    if 'activo' in data:
+        rol.activo = bool(data['activo'])
+    if 'permisos' in data and isinstance(data['permisos'], list):
+        permisos = Permiso.query.filter(Permiso.id.in_(data['permisos'])).all()
+        rol.permisos = permisos
+    db.session.commit()
+    return jsonify({'ok': True, 'rol': rol.to_dict()})
+
+@auth_bp.route('/api/roles/<int:rid>', methods=['DELETE'])
+@login_required
+@permission_required('rol.delete')
+def api_roles_delete(rid):
+    rol = Rol.query.get_or_404(rid)
+    # No permitir borrar si hay usuarios asignados
+    assigned = Usuario.query.join(Usuario.roles).filter(Rol.id == rol.id).count()
+    if assigned > 0:
+        return jsonify({'ok': False, 'error': 'No se puede eliminar el rol: hay usuarios asignados.'}), 400
+    db.session.delete(rol)
+    db.session.commit()
+    return jsonify({'ok': True})
+
+# =====================
 # Preferencias de Usuario (API)
 # =====================
 
