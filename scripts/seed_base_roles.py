@@ -20,7 +20,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from app import create_app  # type: ignore
-from models import db, Rol  # type: ignore
+from models import db, Rol, Permiso  # type: ignore
 
 
 def ensure_role(nombre: str, descripcion: str = "") -> Rol:
@@ -62,6 +62,18 @@ def main() -> None:
                 print(f"Rol creado: {rol.nombre}")
             else:
                 print(f"Rol existente: {rol.nombre}")
+
+        # Asegurar que admin y manager tengan TODOS los permisos
+        print("\nAsignando permisos a roles clave...")
+        todos_permisos = Permiso.query.all()
+        for nombre in ("admin", "manager"):
+            rol = Rol.query.filter_by(nombre=nombre).first()
+            if rol:
+                before = len(rol.permisos or [])
+                rol.permisos = todos_permisos
+                db.session.commit()
+                after = len(rol.permisos or [])
+                print(f"  Rol '{nombre}': {before} -> {after} permisos")
 
         print("\nResumen:")
         if created:
