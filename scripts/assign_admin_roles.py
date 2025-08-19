@@ -1,3 +1,12 @@
+import os
+import sys
+
+# Ensure project root (one level up) is on sys.path so 'app' and 'models' are importable
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(CURRENT_DIR)
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from app import create_app
 from models import db, Usuario, Rol
 
