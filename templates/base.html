@@ -122,66 +122,66 @@
         <nav class="flex-grow-1 mt-3">
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link active" href="{{ url_for('main.dashboard') }}">
-                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    <a class="nav-link active" href="{{ url_for('main.dashboard') }}" title="Dashboard">
+                        <i class="pi pi-chart-bar me-2"></i> Dashboard
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('empresa.index') }}">
-                        <i class="fas fa-building me-2"></i> Empresas
+                    <a class="nav-link" href="{{ url_for('empresa.index') }}" title="Empresas">
+                        <i class="pi pi-building me-2"></i> Empresas
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('proyecto.index') }}">
-                        <i class="fas fa-project-diagram me-2"></i> Proyectos
+                    <a class="nav-link" href="{{ url_for('proyecto.index') }}" title="Proyectos">
+                        <i class="pi pi-sitemap me-2"></i> Proyectos
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('tarea.index') }}">
-                        <i class="fas fa-tasks me-2"></i> Tareas
+                    <a class="nav-link" href="{{ url_for('tarea.index') }}" title="Tareas">
+                        <i class="pi pi-list-check me-2"></i> Tareas
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('agenda.index') }}">
-                        <i class="fas fa-calendar me-2"></i> Agenda
+                    <a class="nav-link" href="{{ url_for('agenda.index') }}" title="Agenda">
+                        <i class="pi pi-calendar me-2"></i> Agenda
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('agenda.calendario') }}">
-                        <i class="fas fa-calendar-alt me-2"></i> Calendario
+                    <a class="nav-link" href="{{ url_for('agenda.calendario') }}" title="Calendario">
+                        <i class="pi pi-calendar me-2"></i> Calendario
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('git.repositorios') }}">
-                        <i class="fab fa-git-alt me-2"></i> Git Integration
+                    <a class="nav-link" href="{{ url_for('git.repositorios') }}" title="Git Integration">
+                        <i class="pi pi-github me-2"></i> Git Integration
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('git.issues') }}">
-                        <i class="fas fa-bug me-2"></i> Issues Git
+                    <a class="nav-link" href="{{ url_for('git.issues') }}" title="Issues Git">
+                        <i class="pi pi-bug me-2"></i> Issues Git
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('facturacion.index') }}">
-                        <i class="fas fa-file-invoice me-2"></i> Facturación
+                    <a class="nav-link" href="{{ url_for('facturacion.index') }}" title="Facturación">
+                        <i class="pi pi-file me-2"></i> Facturación
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('documentacion.index') }}">
-                        <i class="fas fa-book me-2"></i> Documentación
+                    <a class="nav-link" href="{{ url_for('documentacion.index') }}" title="Documentación">
+                        <i class="pi pi-book me-2"></i> Documentación
                     </a>
                 </li>
                 {% if current_user.is_authenticated and current_user.has_permission('usuario.view') %}
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('auth.usuarios') }}">
-                        <i class="fas fa-users me-2"></i> Usuarios
+                    <a class="nav-link" href="{{ url_for('auth.usuarios') }}" title="Usuarios">
+                        <i class="pi pi-users me-2"></i> Usuarios
                     </a>
                 </li>
                 {% endif %}
                 {% if current_user.is_authenticated and current_user.has_permission('rol.view') %}
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('auth.roles') }}">
-                        <i class="fas fa-user-shield me-2"></i> Roles
+                    <a class="nav-link" href="{{ url_for('auth.roles') }}" title="Roles">
+                        <i class="pi pi-shield me-2"></i> Roles
                     </a>
                 </li>
                 {% endif %}
@@ -189,8 +189,8 @@
                 <!-- Separador y logout en sidebar -->
                 {% if current_user.is_authenticated %}
                 <li class="nav-item mt-3 pt-3 border-top">
-                    <a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">
-                        <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                    <a class="nav-link text-danger" href="{{ url_for('auth.logout') }}" title="Cerrar Sesión">
+                        <i class="pi pi-sign-out me-2"></i> Cerrar Sesión
                     </a>
                 </li>
                 {% endif %}
@@ -232,17 +232,17 @@
                     </li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="{{ url_for('auth.perfil') }}">
-                        <i class="fas fa-user me-2"></i> Mi Perfil
+                        <i class="pi pi-user me-2"></i> Mi Perfil
                     </a></li>
                     <li><a class="dropdown-item" href="{{ url_for('auth.editar_perfil') }}">
-                        <i class="fas fa-edit me-2"></i> Editar Perfil
+                        <i class="pi pi-pencil me-2"></i> Editar Perfil
                     </a></li>
                     <li><a class="dropdown-item" href="{{ url_for('auth.cambiar_password') }}">
-                        <i class="fas fa-key me-2"></i> Cambiar Contraseña
+                        <i class="pi pi-key me-2"></i> Cambiar Contraseña
                     </a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
-                        <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                        <i class="pi pi-sign-out me-2"></i> Cerrar Sesión
                     </a></li>
                 </ul>
             </div>
