@@ -5,7 +5,7 @@ from config import Config, TestingConfig
 from models import db, Usuario
 from controllers import (
     empresa_bp, proyecto_bp, tarea_bp, agenda_bp, 
-    main_bp, git_bp, facturacion_bp, documentacion_bp
+    main_bp, git_bp, facturacion_bp, documentacion_bp, admin_bp
 )
 from controllers.auth_controller import auth_bp
 from controllers.usuario_controller import usuario_bp, rol_bp
@@ -52,6 +52,7 @@ def create_app(config_name='development'):
     app.register_blueprint(git_bp)
     app.register_blueprint(facturacion_bp)
     app.register_blueprint(documentacion_bp)
+    app.register_blueprint(admin_bp)
     
     # Security headers middleware (básico y compatible con CDNs actuales)
     @app.after_request

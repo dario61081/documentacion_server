@@ -6,3 +6,4 @@ from .main_controller import main_bp
 from .git_controller import git_bp
 from .facturacion_controller import facturacion_bp
 from .documentacion_controller import documentacion_bp
+from .admin_controller import admin_bp

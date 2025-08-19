@@ -115,6 +115,11 @@
                         <i class="pi pi-cog me-2"></i> Administración
                     </span>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin.index') }}" title="Panel de Administración">
+                        <i class="pi pi-home me-2"></i> Panel de Administración
+                    </a>
+                </li>
                 {% endif %}
                 {% endif %}
                 {% if current_user.is_authenticated and current_user.has_permission('usuario.view') %}
