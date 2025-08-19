@@ -77,6 +77,10 @@ def detalle(id):
 @tarea_bp.route('/<int:id>/editar', methods=['GET', 'POST'])
 def editar(id):
     tarea = Tarea.query.get_or_404(id)
+    # Bloquear edicion de tareas facturadas
+    if getattr(tarea, 'facturada', False) or tarea.estado == 'facturada':
+        flash('Esta tarea está facturada y no se puede editar.', 'warning')
+        return redirect(url_for('tarea.detalle', id=tarea.id))
     form = TareaForm(obj=tarea)
     form.proyecto_id.choices = [(p.id, f"{p.empresa.nombre} - {p.nombre}") for p in Proyecto.query.all()]
     
