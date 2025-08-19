@@ -1,0 +1,13 @@
+{
+  "name": "documentacion_server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Herramientas de calidad para el frontend (Stylelint)",
+  "scripts": {
+    "lint:css": "stylelint \"static/**/*.css\""
+  },
+  "devDependencies": {
+    "stylelint": "15.11.0",
+    "stylelint-config-standard": "34.0.0"
+  }
+}
