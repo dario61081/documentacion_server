@@ -101,6 +101,22 @@
                         <i class="pi pi-book me-2"></i> Documentación
                     </a>
                 </li>
+                {# Encabezado de administración si el usuario tiene rol admin #}
+                {% if current_user.is_authenticated %}
+                {% set _is_admin = false %}
+                {% for role in current_user.roles %}
+                  {% if role.nombre == 'admin' %}
+                    {% set _is_admin = true %}
+                  {% endif %}
+                {% endfor %}
+                {% if _is_admin %}
+                <li class="nav-item mt-3">
+                    <span class="nav-link text-uppercase text-muted small">
+                        <i class="pi pi-cog me-2"></i> Administración
+                    </span>
+                </li>
+                {% endif %}
+                {% endif %}
                 {% if current_user.is_authenticated and current_user.has_permission('usuario.view') %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('auth.usuarios') }}" title="Usuarios">
