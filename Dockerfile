@@ -14,5 +14,5 @@ COPY . .
 # Exponer el puerto 5000
 EXPOSE 5000
 
-# Comando para ejecutar la aplicación
-CMD ["python", "run.py"]
+# Comando para ejecutar la aplicación con Gunicorn (producción)
+CMD ["gunicorn", "-c", "gunicorn.conf.py", "wsgi:app"]

@@ -20,6 +20,10 @@ def create_app(config_name='development'):
         app.config.from_object(TestingConfig)
     else:
         app.config.from_object(Config)
+    # Security: secure cookie flags (pueden sobreescribirse por env)
+    app.config.setdefault('SESSION_COOKIE_SECURE', True)
+    app.config.setdefault('SESSION_COOKIE_HTTPONLY', True)
+    app.config.setdefault('SESSION_COOKIE_SAMESITE', 'Lax')
     
     # Inicializar extensiones
     db.init_app(app)
@@ -48,6 +52,24 @@ def create_app(config_name='development'):
     app.register_blueprint(git_bp)
     app.register_blueprint(facturacion_bp)
     app.register_blueprint(documentacion_bp)
+    
+    # Security headers middleware (básico y compatible con CDNs actuales)
+    @app.after_request
+    def set_security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('X-Frame-Options', 'DENY')
+        response.headers.setdefault('Referrer-Policy', 'no-referrer')
+        # CSP relajado: permitir self y CDNs usados; ajustar cuando se auto-hospeden assets
+        csp = "default-src 'self'; " \
+              "img-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " \
+              "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " \
+              "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " \
+              "font-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com data:; " \
+              "connect-src 'self'"
+        # No sobreescribir si ya está definida por proxy/reverso
+        if 'Content-Security-Policy' not in response.headers:
+            response.headers['Content-Security-Policy'] = csp
+        return response
     
     # Crear tablas si no existen
     with app.app_context():
