@@ -16,7 +16,7 @@
 <div class="card mb-4">
     <div class="card-body">
         <form method="GET" class="row g-3">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label for="activo" class="form-label">Estado</label>
                 <select name="activo" id="activo" class="form-select">
                     <option value="">Todos los estados</option>
@@ -24,7 +24,7 @@
                     <option value="false" {{ 'selected' if request.args.get('activo') == 'false' }}>Inactivos</option>
                 </select>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-3">
                 <label for="rol" class="form-label">Rol</label>
                 <select name="rol" id="rol" class="form-select">
                     <option value="">Todos los roles</option>
@@ -35,12 +35,47 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
+                <label for="q" class="form-label">Buscar</label>
+                <input type="text" id="q" name="q" value="{{ q or '' }}" class="form-control" placeholder="Usuario, nombre, email" />
+            </div>
+            <div class="col-md-3">
                 <label class="form-label">&nbsp;</label>
                 <div class="d-grid">
                     <button type="submit" class="btn btn-outline-primary">
                         <i class="fas fa-filter"></i> Filtrar
                     </button>
+                </div>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <div>
+                    <label for="sort" class="form-label">Ordenar por</label>
+                    <select id="sort" name="sort" class="form-select">
+                        {% set sort_opts = {'fecha_creacion':'Creación','ultimo_login':'Último login','username':'Usuario','nombre':'Nombre','apellido':'Apellido','email':'Email','activo':'Estado'} %}
+                        {% for key, label in sort_opts.items() %}
+                        <option value="{{ key }}" {{ 'selected' if sort == key }}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="dir" class="form-label">Dirección</label>
+                    <select id="dir" name="dir" class="form-select">
+                        <option value="asc" {{ 'selected' if direction == 'asc' }}>Asc</option>
+                        <option value="desc" {{ 'selected' if direction == 'desc' }}>Desc</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="per_page" class="form-label">Por página</label>
+                    <select id="per_page" name="per_page" class="form-select">
+                        {% for n in [10,15,25,50,100] %}
+                        <option value="{{ n }}" {{ 'selected' if per_page == n }}>{{ n }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ms-auto d-flex align-items-end">
+                    <a class="btn btn-outline-secondary" href="{{ url_for('auth.usuarios', q=q, activo=activo_filter, rol=rol_filter, sort=sort, dir=direction, per_page=per_page, export='csv') }}">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </a>
                 </div>
             </div>
         </form>
@@ -50,10 +85,42 @@
 <div class="card">
     <div class="card-body">
         {% if usuarios.items %}
+            {% if current_user.has_permission('usuario.edit') %}
+            <!-- Acciones masivas -->
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-md-3">
+                    <label for="bulk-action" class="form-label">Acción masiva</label>
+                    <select id="bulk-action" class="form-select">
+                        <option value="">Seleccionar...</option>
+                        <option value="activate">Activar</option>
+                        <option value="deactivate">Desactivar</option>
+                        <option value="add_role">Asignar rol</option>
+                        <option value="remove_role">Quitar rol</option>
+                    </select>
+                </div>
+                <div class="col-md-3" id="bulk-role-wrapper" style="display:none;">
+                    <label for="bulk-role" class="form-label">Rol</label>
+                    <select id="bulk-role" class="form-select">
+                        <option value="">Seleccione rol...</option>
+                        {% for rol in roles %}
+                            <option value="{{ rol.id }}">{{ rol.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button id="bulk-apply" class="btn btn-outline-primary">Aplicar a seleccionados</button>
+                </div>
+            </div>
+            {% endif %}
             <div class="table-responsive">
                 <table class="table table-striped">
                     <thead>
                         <tr>
+                            {% if current_user.has_permission('usuario.edit') %}
+                            <th style="width:32px;">
+                                <input type="checkbox" id="check-all" />
+                            </th>
+                            {% endif %}
                             <th>Usuario</th>
                             <th>Nombre Completo</th>
                             <th>Email</th>
@@ -66,6 +133,11 @@
                     <tbody>
                         {% for usuario in usuarios.items %}
                             <tr>
+                                {% if current_user.has_permission('usuario.edit') %}
+                                <td>
+                                    <input type="checkbox" class="row-check" value="{{ usuario.id }}" />
+                                </td>
+                                {% endif %}
                                 <td>
                                     <a href="{{ url_for('auth.usuario_detalle', id=usuario.id) }}">
                                         <strong>{{ usuario.username }}</strong>
