@@ -120,16 +120,31 @@
                         <i class="pi pi-home me-2"></i> Panel de Administración
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.usuarios') }}" title="Usuarios">
+                        <i class="pi pi-users me-2"></i> Usuarios
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.roles') }}" title="Roles">
+                        <i class="pi pi-shield me-2"></i> Roles
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin.index') }}#parametros" title="Parámetros">
+                        <i class="pi pi-sliders-h me-2"></i> Parámetros
+                    </a>
+                </li>
                 {% endif %}
                 {% endif %}
-                {% if current_user.is_authenticated and current_user.has_permission('usuario.view') %}
+                {% if current_user.is_authenticated and (not _is_admin) and current_user.has_permission('usuario.view') %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('auth.usuarios') }}" title="Usuarios">
                         <i class="pi pi-users me-2"></i> Usuarios
                     </a>
                 </li>
                 {% endif %}
-                {% if current_user.is_authenticated and current_user.has_permission('rol.view') %}
+                {% if current_user.is_authenticated and (not _is_admin) and current_user.has_permission('rol.view') %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('auth.roles') }}" title="Roles">
                         <i class="pi pi-shield me-2"></i> Roles
