@@ -67,6 +67,9 @@
         body.sidebar-collapsed .fiori-content {
             margin-left: var(--sidebar-collapsed-width);
         }
+        body.sidebar-collapsed .sidebar-brand {
+            display: none; /* hide brand when collapsed */
+        }
         body.sidebar-collapsed .fiori-sidebar .nav-link {
             font-size: 0; /* hide text without extra markup */
             text-indent: 0;
@@ -106,7 +109,7 @@
     <!-- Modern Sidebar -->
     <div class="fiori-sidebar position-fixed h-100 d-flex flex-column">
         <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
-            <div>
+            <div class="sidebar-brand">
                 <h3 class="mb-0">SGP</h3>
                 <small class="text-muted">Sistema de Gestión</small>
             </div>
