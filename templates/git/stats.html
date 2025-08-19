@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Estadísticas de Integración Git</h1>
     <a href="{{ url_for('git.repositorios') }}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Volver
+        <i class="pi pi-arrow-left"></i> Volver
     </a>
 </div>
 
@@ -21,7 +21,7 @@
                         <p class="mb-0">Repositorios Totales</p>
                     </div>
                     <div class="align-self-center">
-                        <i class="fab fa-git-alt fa-2x"></i>
+                        <i class="pi pi-git-branch fs-3"></i>
                     </div>
                 </div>
             </div>
@@ -36,7 +36,7 @@
                         <p class="mb-0">Repositorios Activos</p>
                     </div>
                     <div class="align-self-center">
-                        <i class="fas fa-check-circle fa-2x"></i>
+                        <i class="pi pi-check-circle fs-3"></i>
                     </div>
                 </div>
             </div>
@@ -51,7 +51,7 @@
                         <p class="mb-0">Issues Totales</p>
                     </div>
                     <div class="align-self-center">
-                        <i class="fas fa-bug fa-2x"></i>
+                        <i class="pi pi-bug fs-3"></i>
                     </div>
                 </div>
             </div>
@@ -66,7 +66,7 @@
                         <p class="mb-0">Issues Vinculados</p>
                     </div>
                     <div class="align-self-center">
-                        <i class="fas fa-link fa-2x"></i>
+                        <i class="pi pi-link fs-3"></i>
                     </div>
                 </div>
             </div>
@@ -117,13 +117,13 @@
                     <div class="col-6">
                         <h3 class="text-dark">{{ stats.repositorios_github }}</h3>
                         <p class="text-muted">
-                            <i class="fab fa-github"></i> GitHub
+                            <i class="pi pi-github"></i> GitHub
                         </p>
                     </div>
                     <div class="col-6">
                         <h3 class="text-success">{{ stats.repositorios_gitea }}</h3>
                         <p class="text-muted">
-                            <i class="fas fa-git-alt"></i> Gitea
+                            <i class="pi pi-git-branch"></i> Gitea
                         </p>
                     </div>
                 </div>
@@ -196,21 +196,21 @@
             <div class="card-body">
                 <div class="d-grid gap-2">
                     <a href="{{ url_for('git.repositorios') }}" class="btn btn-outline-primary">
-                        <i class="fas fa-list"></i> Ver Todos los Repositorios
+                        <i class="pi pi-list"></i> Ver Todos los Repositorios
                     </a>
                     
                     <form method="POST" action="{{ url_for('git.sync_all_repositories') }}" class="d-grid">
                         <button type="submit" class="btn btn-outline-success">
-                            <i class="fas fa-sync"></i> Sincronizar Todos
+                            <i class="pi pi-refresh"></i> Sincronizar Todos
                         </button>
                     </form>
                     
                     <a href="{{ url_for('git.nuevo_repositorio') }}" class="btn btn-outline-info">
-                        <i class="fas fa-plus"></i> Conectar Nuevo Repositorio
+                        <i class="pi pi-plus"></i> Conectar Nuevo Repositorio
                     </a>
                     
                     <a href="{{ url_for('git.bulk_actions') }}" class="btn btn-outline-warning">
-                        <i class="fas fa-cogs"></i> Acciones Masivas
+                        <i class="pi pi-cog"></i> Acciones Masivas
                     </a>
                 </div>
             </div>
@@ -251,11 +251,11 @@
                 </div>
                 {% else %}
                 <div class="text-center py-4">
-                    <i class="fab fa-git-alt fa-3x text-muted mb-3"></i>
+                    <i class="pi pi-git-branch fs-1 text-muted mb-3"></i>
                     <h6>No hay repositorios configurados</h6>
                     <p class="text-muted">Conecta tu primer repositorio Git para comenzar</p>
                     <a href="{{ url_for('git.nuevo_repositorio') }}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Conectar Repositorio
+                        <i class="pi pi-plus"></i> Conectar Repositorio
                     </a>
                 </div>
                 {% endif %}

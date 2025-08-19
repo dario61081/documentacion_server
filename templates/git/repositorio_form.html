@@ -96,7 +96,7 @@
                         <div class="input-group">
                             {{ form.token_acceso(class="form-control" + (" is-invalid" if form.token_acceso.errors else "")) }}
                             <button type="button" class="btn btn-outline-secondary" id="test-connection-btn">
-                                <i class="fas fa-plug"></i> Probar Conexión
+                                <i class="pi pi-bolt"></i> Probar Conexión
                             </button>
                         </div>
                         {% if form.token_acceso.errors %}
@@ -110,7 +110,7 @@
 
                     <!-- Información de ayuda -->
                     <div class="alert alert-info">
-                        <h6><i class="fas fa-info-circle"></i> Información sobre Tokens de Acceso</h6>
+                        <h6><i class="pi pi-info-circle"></i> Información sobre Tokens de Acceso</h6>
                         <ul class="mb-0">
                             <li><strong>GitHub:</strong> Ve a Settings → Developer settings → Personal access tokens → Generate new token</li>
                             <li><strong>Gitea:</strong> Ve a Settings → Applications → Generate New Token</li>
@@ -120,7 +120,7 @@
 
                     <div class="d-flex justify-content-between">
                         <a href="{{ url_for('git.repositorios') }}" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left"></i> Volver
+                            <i class="pi pi-arrow-left"></i> Volver
                         </a>
                         {{ form.submit(class="btn btn-primary", id="submit-btn") }}
                     </div>
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Mostrar loading
         testBtn.disabled = true;
-        testBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Probando...';
+        testBtn.innerHTML = '<i class="pi pi-spinner pi-spin"></i> Probando...';
         
         fetch('{{ url_for("git.test_connection") }}', {
             method: 'POST',
@@ -201,17 +201,17 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .finally(() => {
             testBtn.disabled = false;
-            testBtn.innerHTML = '<i class="fas fa-plug"></i> Probar Conexión';
+            testBtn.innerHTML = '<i class="pi pi-bolt"></i> Probar Conexión';
         });
     });
 
     function showConnectionResult(type, message) {
         const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
-        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+        const icon = type === 'success' ? 'pi-check-circle' : 'pi-exclamation-triangle';
         
         connectionResult.innerHTML = `
             <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
-                <i class="fas ${icon}"></i> ${message}
+                <i class="pi ${icon}"></i> ${message}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         `;
