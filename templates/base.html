@@ -224,7 +224,8 @@
                 <div class="d-flex align-items-center dropdown-toggle" data-bs-toggle="dropdown" style="cursor: pointer;">
                     <img src="{{ current_user.get_avatar_url() }}" 
                              class="rounded-circle me-2"
-                             style="width: 32px; height: 32px; object-fit: cover;">
+                             style="width: 32px; height: 32px; object-fit: cover;"
+                             title="{{ current_user.nombre_completo }}" aria-label="{{ current_user.nombre_completo }}">
                     <div class="flex-grow-1">
                         <h6 class="mb-0">{{ current_user.nombre }}</h6>
                         <small class="text-muted">
