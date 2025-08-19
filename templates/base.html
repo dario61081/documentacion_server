@@ -82,6 +82,25 @@
             font-size: 1.1rem; /* keep icon readable */
             margin-right: 0; /* remove gap when collapsed */
         }
+        /* Sidebar footer collapsed: show only avatar */
+        body.sidebar-collapsed .sidebar-footer .dropdown-toggle {
+            justify-content: center;
+            padding-top: 0.25rem;
+            padding-bottom: 0.25rem;
+        }
+        body.sidebar-collapsed .sidebar-footer .dropdown-toggle::after {
+            display: none;
+        }
+        body.sidebar-collapsed .sidebar-footer .dropdown-toggle img {
+            width: 40px !important;
+            height: 40px !important;
+            margin-right: 0 !important;
+        }
+        body.sidebar-collapsed .sidebar-footer .dropdown-toggle .fw-bold,
+        body.sidebar-collapsed .sidebar-footer .dropdown-toggle small,
+        body.sidebar-collapsed .sidebar-footer .dropdown-toggle .flex-grow-1 {
+            display: none;
+        }
         
         @media (max-width: 767.98px) {
             .fiori-sidebar {
@@ -199,14 +218,13 @@
                 {% endif %}
             </ul>
         </nav>
-        <div class="p-3 border-top">
+        <div class="p-3 border-top sidebar-footer">
             {% if current_user.is_authenticated %}
             <div class="dropdown">
                 <div class="d-flex align-items-center dropdown-toggle" data-bs-toggle="dropdown" style="cursor: pointer;">
                     <img src="{{ current_user.get_avatar_url() }}" 
-                         alt="Avatar" 
-                         class="rounded-circle me-3"
-                         style="width: 40px; height: 40px; object-fit: cover;">
+                             class="rounded-circle me-2"
+                             style="width: 32px; height: 32px; object-fit: cover;">
                     <div class="flex-grow-1">
                         <h6 class="mb-0">{{ current_user.nombre }}</h6>
                         <small class="text-muted">
