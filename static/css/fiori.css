@@ -8,6 +8,10 @@
   --fiori-text-primary: #1a2a3a;
   --fiori-text-secondary: #4a5a6a;
   
+  /* Sidebar layout */
+  --sidebar-width: 280px;
+  --sidebar-collapsed-width: 72px;
+
   /* Abstract background art for light mode (soft pastel greys) */
   --fiori-background-art:
     radial-gradient(1200px 600px at -10% -20%, rgba(210, 216, 222, 0.35), rgba(255,255,255,0) 60%),
@@ -29,6 +33,101 @@
   /* Simplified shadows */
   --fiori-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
   --fiori-shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Sidebar styles */
+.fiori-sidebar {
+  background: var(--fiori-surface);
+  box-shadow: var(--fiori-shadow-raised);
+  width: var(--sidebar-width);
+  transition: transform 0.3s ease;
+  z-index: 1000;
+}
+
+.fiori-sidebar .nav-link {
+  color: var(--fiori-text-secondary);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0;
+  border-left: 3px solid transparent;
+  transition: all 0.2s;
+}
+
+.fiori-sidebar .nav-link:hover,
+.fiori-sidebar .nav-link.active {
+  background-color: rgba(10, 58, 109, 0.05);
+  color: var(--fiori-primary);
+  border-left-color: var(--fiori-primary);
+}
+
+/* Content area */
+.fiori-content {
+  padding: 2rem;
+  transition: margin-left 0.3s ease;
+  margin-left: var(--sidebar-width);
+}
+
+/* Collapsed sidebar (desktop) */
+body.sidebar-collapsed .fiori-sidebar {
+  width: var(--sidebar-collapsed-width);
+}
+body.sidebar-collapsed .fiori-content {
+  margin-left: var(--sidebar-collapsed-width);
+}
+body.sidebar-collapsed .sidebar-brand {
+  display: none; /* hide brand when collapsed */
+}
+body.sidebar-collapsed .fiori-sidebar .nav-link {
+  font-size: 0; /* hide text without extra markup */
+  text-indent: 0;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  display: flex;
+  justify-content: center;
+}
+body.sidebar-collapsed .fiori-sidebar .nav-link i {
+  font-size: 1.1rem; /* keep icon readable */
+  margin-right: 0; /* remove gap when collapsed */
+}
+
+/* Sidebar footer collapsed: show only avatar */
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle {
+  justify-content: center;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle::after {
+  display: none;
+}
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle img {
+  width: 40px !important;
+  height: 40px !important;
+  margin-right: 0 !important;
+}
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle .fw-bold,
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle small,
+body.sidebar-collapsed .sidebar-footer .dropdown-toggle .flex-grow-1 {
+  display: none;
+}
+
+/* Mobile behavior */
+@media (max-width: 767.98px) {
+  .fiori-sidebar {
+    transform: translateX(-100%);
+  }
+  .fiori-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .fiori-content {
+    padding: 1rem;
+    margin-left: 0 !important;
+  }
+}
+
+/* Card hover effect */
+.fiori-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
 }
 
 /* Dark theme overrides */
