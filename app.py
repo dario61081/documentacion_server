@@ -61,7 +61,7 @@ def create_app(config_name='development'):
         response.headers.setdefault('Referrer-Policy', 'no-referrer')
         # CSP relajado: permitir self y CDNs usados; ajustar cuando se auto-hospeden assets
         csp = "default-src 'self'; " \
-              "img-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " \
+              "img-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gravatar.com https://secure.gravatar.com; " \
               "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " \
               "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " \
               "font-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com data:; " \
