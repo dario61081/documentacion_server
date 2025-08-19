@@ -24,11 +24,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/fiori.css') }}">
     
     <style>
+        :root {
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 72px;
+        }
         /* Modern sidebar */
         .fiori-sidebar {
             background: var(--fiori-surface);
             box-shadow: var(--fiori-shadow-raised);
-            width: 280px;
+            width: var(--sidebar-width);
             transition: transform 0.3s ease;
             z-index: 1000;
         }
@@ -52,6 +56,27 @@
         .fiori-content {
             padding: 2rem;
             transition: margin-left 0.3s ease;
+            margin-left: var(--sidebar-width);
+        }
+
+        /* Collapsed sidebar (desktop) */
+        body.sidebar-collapsed .fiori-sidebar {
+            width: var(--sidebar-collapsed-width);
+        }
+        body.sidebar-collapsed .fiori-content {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+        body.sidebar-collapsed .fiori-sidebar .nav-link {
+            font-size: 0; /* hide text without extra markup */
+            text-indent: 0;
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+            display: flex;
+            justify-content: center;
+        }
+        body.sidebar-collapsed .fiori-sidebar .nav-link i {
+            font-size: 1.1rem; /* keep icon readable */
+            margin-right: 0; /* remove gap when collapsed */
         }
         
         @media (max-width: 767.98px) {
@@ -63,6 +88,7 @@
             }
             .fiori-content {
                 padding: 1rem;
+                margin-left: 0 !important;
             }
         }
         
@@ -83,9 +109,14 @@
                 <h3 class="mb-0">SGP</h3>
                 <small class="text-muted">Sistema de Gestión</small>
             </div>
-            <button class="btn btn-sm theme-toggle" type="button" title="Cambiar tema">
-                <i class="fas fa-moon"></i>
-            </button>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm" id="sidebarCollapseBtn" type="button" title="Colapsar menú">
+                    <i class="fas fa-angle-left"></i>
+                </button>
+                <button class="btn btn-sm theme-toggle" type="button" title="Cambiar tema">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
         </div>
         <nav class="flex-grow-1 mt-3">
             <ul class="nav flex-column">
@@ -219,7 +250,7 @@
     </div>
 
     <!-- Main Content -->
-    <div class="fiori-content flex-grow-1" style="margin-left: 280px;">
+    <div class="fiori-content flex-grow-1">
         <!-- Mobile Header -->
         <header class="fiori-navbar d-md-none mb-4">
             <div class="d-flex justify-content-between align-items-center">
@@ -288,6 +319,30 @@
 
         // Initialize icons on load
         updateThemeToggleIcons();
+
+        // Sidebar collapse logic (desktop)
+        (function() {
+            var collapsed = false;
+            try { collapsed = localStorage.getItem('sidebar-collapsed') === '1'; } catch (e) {}
+            if (collapsed) {
+                document.body.classList.add('sidebar-collapsed');
+            }
+            function updateCollapseIcon() {
+                var isCollapsed = document.body.classList.contains('sidebar-collapsed');
+                var icon = document.querySelector('#sidebarCollapseBtn i');
+                if (icon) icon.className = isCollapsed ? 'fas fa-angle-right' : 'fas fa-angle-left';
+            }
+            var btn = document.getElementById('sidebarCollapseBtn');
+            if (btn) {
+                btn.addEventListener('click', function() {
+                    document.body.classList.toggle('sidebar-collapsed');
+                    var isCollapsed = document.body.classList.contains('sidebar-collapsed');
+                    try { localStorage.setItem('sidebar-collapsed', isCollapsed ? '1' : '0'); } catch (e) {}
+                    updateCollapseIcon();
+                });
+            }
+            updateCollapseIcon();
+        })();
     </script>
     <!-- Bootstrap JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
