@@ -9,7 +9,9 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
         'sqlite:///' + os.path.join(basedir, 'app.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    
+    # Cache de estáticos (por defecto: 1 día, configurable por env)
+    SEND_FILE_MAX_AGE_DEFAULT = int(os.environ.get('STATIC_MAX_AGE', 86400))
+
     # Configuración Git Integration
     GITHUB_TOKEN = os.environ.get('GITHUB_TOKEN')
     GITEA_URL = os.environ.get('GITEA_URL') or 'https://gitea.com'
@@ -21,8 +23,12 @@ class Config:
 
 class DevelopmentConfig(Config):
     DEBUG = True
+    # Cache menor en desarrollo para ver cambios rapido
+    SEND_FILE_MAX_AGE_DEFAULT = int(os.environ.get('STATIC_MAX_AGE_DEV', 3600))
 
 class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = 'postgresql://postgres:postgres@localhost/testdb'
     WTF_CSRF_ENABLED = False
+    # Evitar cache en tests
+    SEND_FILE_MAX_AGE_DEFAULT = 0
