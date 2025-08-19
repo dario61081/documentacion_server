@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify, make_response
 import io
 import csv
 from flask_login import login_user, logout_user, login_required, current_user
@@ -252,7 +252,7 @@ def usuarios():
                 (u.fecha_creacion.isoformat() if getattr(u, 'fecha_creacion', None) else ''),
                 ', '.join(sorted([r.nombre for r in (u.roles or [])]))
             ])
-        resp = request.make_response(output.getvalue())
+        resp = make_response(output.getvalue())
         resp.headers['Content-Type'] = 'text/csv; charset=utf-8'
         resp.headers['Content-Disposition'] = 'attachment; filename=usuarios.csv'
         return resp
