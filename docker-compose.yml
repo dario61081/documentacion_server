@@ -17,9 +17,11 @@ services:
 #    depends_on:
 #      - db
     volumes:
-      - documentacion-server-data:/app
+      - documentacion-server-avatars:/app/static/avatars
+      - documentacion-server-instance:/app/instance
 
 
 
 volumes:
-  documentacion-server-data:
+  documentacion-server-avatars:
+  documentacion-server-instance:
