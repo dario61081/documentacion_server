@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify, make_response
 import io
 import csv
+from openpyxl import Workbook
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
@@ -235,7 +236,7 @@ def usuarios():
     else:
         query = query.order_by(col.desc())
 
-    # Export CSV sin paginar
+    # Export CSV/XLSX sin paginar
     if export == 'csv':
         output = io.StringIO()
         writer = csv.writer(output)
@@ -255,6 +256,30 @@ def usuarios():
         resp = make_response(output.getvalue())
         resp.headers['Content-Type'] = 'text/csv; charset=utf-8'
         resp.headers['Content-Disposition'] = 'attachment; filename=usuarios.csv'
+        return resp
+    elif export == 'xlsx':
+        wb = Workbook()
+        ws = wb.active
+        ws.title = 'Usuarios'
+        headers = ['ID', 'Username', 'Nombre', 'Apellido', 'Email', 'Activo', 'Último login', 'Creado', 'Roles']
+        ws.append(headers)
+        for u in query.all():
+            ws.append([
+                u.id,
+                u.username or '',
+                u.nombre or '',
+                u.apellido or '',
+                u.email or '',
+                'sí' if u.activo else 'no',
+                (u.ultimo_login.isoformat() if getattr(u, 'ultimo_login', None) else ''),
+                (u.fecha_creacion.isoformat() if getattr(u, 'fecha_creacion', None) else ''),
+                ', '.join(sorted([r.nombre for r in (u.roles or [])]))
+            ])
+        output = io.BytesIO()
+        wb.save(output)
+        resp = make_response(output.getvalue())
+        resp.headers['Content-Type'] = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        resp.headers['Content-Disposition'] = 'attachment; filename=usuarios.xlsx'
         return resp
 
     usuarios = query.paginate(page=page, per_page=per_page, error_out=False)

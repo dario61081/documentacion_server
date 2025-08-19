@@ -72,9 +72,12 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="ms-auto d-flex align-items-end">
+                <div class="ms-auto d-flex align-items-end gap-2">
                     <a class="btn btn-outline-secondary" href="{{ url_for('auth.usuarios', q=q, activo=activo_filter, rol=rol_filter, sort=sort, dir=direction, per_page=per_page, export='csv') }}">
                         <i class="fas fa-file-csv"></i> Export CSV
+                    </a>
+                    <a class="btn btn-outline-success" href="{{ url_for('auth.usuarios', q=q, activo=activo_filter, rol=rol_filter, sort=sort, dir=direction, per_page=per_page, export='xlsx') }}">
+                        <i class="fas fa-file-excel"></i> Export XLSX
                     </a>
                 </div>
             </div>
