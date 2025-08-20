@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Administración{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+  <div class="col-12">
+    <h1 class="h3 mb-4">Panel de Administración</h1>
+  </div>
+</div>
+<div class="row g-3">
+  {% if current_user.has_permission('usuario.view') %}
+  <div class="col-sm-6 col-lg-4">
+    <a href="{{ url_for('auth.usuarios') }}" class="card text-decoration-none h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center">
+          <i class="pi pi-users fs-3 me-3"></i>
+          <div>
+            <div class="fw-bold">Usuarios</div>
+            <small class="text-muted">ABM de usuarios, filtros, exportaciones y acciones masivas</small>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+
+  {% if current_user.has_permission('rol.view') %}
+  <div class="col-sm-6 col-lg-4">
+    <a href="{{ url_for('auth.roles') }}" class="card text-decoration-none h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center">
+          <i class="pi pi-shield fs-3 me-3"></i>
+          <div>
+            <div class="fw-bold">Roles</div>
+            <small class="text-muted">Gestión de roles y permisos</small>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+
+  <div class="col-sm-6 col-lg-4">
+    <a href="#" class="card text-decoration-none h-100 disabled" tabindex="-1" aria-disabled="true">
+      <div class="card-body">
+        <div class="d-flex align-items-center">
+          <i class="pi pi-sliders-h fs-3 me-3"></i>
+          <div>
+            <div class="fw-bold">Parámetros</div>
+            <small class="text-muted">Próximamente: configuración del sistema</small>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

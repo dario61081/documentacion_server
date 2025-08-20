@@ -5,18 +5,18 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>
-        <i class="fab fa-{{ 'github' if repositorio.tipo == 'github' else 'git-alt' }}"></i>
+        <i class="pi pi-{{ 'github' if repositorio.tipo == 'github' else 'git-branch' }}"></i>
         {{ repositorio.nombre }}
     </h1>
     <div>
         <a href="{{ repositorio.get_repo_url() }}" target="_blank" class="btn btn-outline-primary">
-            <i class="fas fa-external-link-alt"></i> Ver en {{ repositorio.tipo.title() }}
+            <i class="pi pi-external-link"></i> Ver en {{ repositorio.tipo.title() }}
         </a>
         <a href="{{ url_for('git.editar_repositorio', id=repositorio.id) }}" class="btn btn-primary">
-            <i class="fas fa-edit"></i> Editar
+            <i class="pi pi-pencil"></i> Editar
         </a>
         <a href="{{ url_for('git.repositorios') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Volver
+            <i class="pi pi-arrow-left"></i> Volver
         </a>
     </div>
 </div>
@@ -35,7 +35,7 @@
                         <p><strong>Repositorio:</strong> {{ repositorio.repositorio }}</p>
                         <p><strong>Tipo:</strong> 
                             <span class="badge bg-{{ 'dark' if repositorio.tipo == 'github' else 'success' }}">
-                                <i class="fab fa-{{ 'github' if repositorio.tipo == 'github' else 'git-alt' }}"></i>
+                                <i class="pi pi-{{ 'github' if repositorio.tipo == 'github' else 'git-branch' }}"></i>
                                 {{ repositorio.tipo.title() }}
                             </span>
                         </p>
@@ -71,7 +71,7 @@
                 <p><strong>URL del Repositorio:</strong> 
                     <a href="{{ repositorio.get_repo_url() }}" target="_blank">
                         {{ repositorio.get_repo_url() }}
-                        <i class="fas fa-external-link-alt"></i>
+                        <i class="pi pi-external-link"></i>
                     </a>
                 </p>
             </div>
@@ -83,7 +83,7 @@
                 <h5 class="mb-0">Issues ({{ repositorio.git_issues|length }})</h5>
                 <form method="POST" action="{{ url_for('git.sync_repositorio', id=repositorio.id) }}" class="d-inline">
                     <button type="submit" class="btn btn-sm btn-outline-primary">
-                        <i class="fas fa-sync"></i> Sincronizar
+                        <i class="pi pi-refresh"></i> Sincronizar
                     </button>
                 </form>
             </div>
@@ -129,11 +129,11 @@
                                         <td>{{ issue.fecha_actualizacion_git.strftime('%d/%m/%Y') if issue.fecha_actualizacion_git else '-' }}</td>
                                         <td>
                                             <a href="{{ issue.url_issue }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                                <i class="fas fa-external-link-alt"></i>
+                                                <i class="pi pi-external-link"></i>
                                             </a>
                                             <form method="POST" action="{{ url_for('git.sync_issue', issue_id=issue.id) }}" class="d-inline">
                                                 <button type="submit" class="btn btn-sm btn-outline-success">
-                                                    <i class="fas fa-sync"></i>
+                                                    <i class="pi pi-refresh"></i>
                                                 </button>
                                             </form>
                                         </td>
@@ -144,12 +144,12 @@
                     </div>
                 {% else %}
                     <div class="text-center py-4">
-                        <i class="fas fa-bug fa-3x text-muted mb-3"></i>
+                        <i class="pi pi-bug fs-1 text-muted mb-3"></i>
                         <h6>No hay issues sincronizados</h6>
                         <p class="text-muted">Sincroniza el repositorio para obtener los issues</p>
                         <form method="POST" action="{{ url_for('git.sync_repositorio', id=repositorio.id) }}" class="d-inline">
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-sync"></i> Sincronizar Ahora
+                                <i class="pi pi-refresh"></i> Sincronizar Ahora
                             </button>
                         </form>
                     </div>
@@ -200,50 +200,50 @@
                 <div class="d-grid gap-2">
                     <form method="POST" action="{{ url_for('git.toggle_auto_sync', id=repositorio.id) }}" class="d-grid">
                         <button type="submit" class="btn btn-outline-{{ 'danger' if repositorio.activo else 'success' }}">
-                            <i class="fas fa-{{ 'pause' if repositorio.activo else 'play' }}"></i>
+                            <i class="pi pi-{{ 'pause' if repositorio.activo else 'play' }}"></i>
                             {{ 'Desactivar' if repositorio.activo else 'Activar' }} Sync
                         </button>
                     </form>
                     
                     <form method="POST" action="{{ url_for('git.sync_repositorio', id=repositorio.id) }}" class="d-grid">
                         <button type="submit" class="btn btn-outline-primary">
-                            <i class="fas fa-sync"></i> Sincronizar Ahora
+                            <i class="pi pi-refresh"></i> Sincronizar Ahora
                         </button>
                     </form>
                     
                     <a href="{{ url_for('git.webhook_config', id=repositorio.id) }}" class="btn btn-outline-info">
-                        <i class="fas fa-webhook"></i> Configurar Webhook
+                        <i class="pi pi-share-alt"></i> Configurar Webhook
                     </a>
                     
                     {% if repositorio.webhook_activo %}
                     <form method="POST" action="{{ url_for('git.toggle_webhook', id=repositorio.id) }}" class="d-grid">
                         <button type="submit" class="btn btn-outline-warning">
-                            <i class="fas fa-pause"></i> Desactivar Webhook
+                            <i class="pi pi-pause"></i> Desactivar Webhook
                         </button>
                     </form>
                     
                     <form method="POST" action="{{ url_for('git.delete_webhook_config', id=repositorio.id) }}" 
                           class="d-grid" onsubmit="return confirm('¿Está seguro de eliminar la configuración del webhook?')">
                         <button type="submit" class="btn btn-outline-danger">
-                            <i class="fas fa-trash"></i> Eliminar Webhook
+                            <i class="pi pi-trash"></i> Eliminar Webhook
                         </button>
                     </form>
                     {% else %}
                     <form method="POST" action="{{ url_for('git.toggle_webhook', id=repositorio.id) }}" class="d-grid">
                         <button type="submit" class="btn btn-outline-success">
-                            <i class="fas fa-play"></i> Activar Webhook
+                            <i class="pi pi-play"></i> Activar Webhook
                         </button>
                     </form>
                     {% endif %}
                     
                     <a href="{{ url_for('proyecto.detalle', id=repositorio.proyecto.id) }}" class="btn btn-outline-success">
-                        <i class="fas fa-project-diagram"></i> Ver Proyecto
+                        <i class="pi pi-sitemap"></i> Ver Proyecto
                     </a>
                     
                     <form method="POST" action="{{ url_for('git.eliminar_repositorio', id=repositorio.id) }}" 
                           class="d-grid" onsubmit="return confirm('¿Está seguro de eliminar este repositorio?')">
                         <button type="submit" class="btn btn-outline-danger">
-                            <i class="fas fa-trash"></i> Eliminar
+                            <i class="pi pi-trash"></i> Eliminar
                         </button>
                     </form>
                 </div>

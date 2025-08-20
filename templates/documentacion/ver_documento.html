@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block icon_fonts %}{% endblock %}
+
 {% block title %}{{ documento.titulo }} - Documentación - {{ super() }}{% endblock %}
 
 {% block content %}
@@ -30,11 +32,11 @@
                     </span>
                     {% if not documento.es_publico %}
                     <span class="badge bg-warning me-2">
-                        <i class="fas fa-lock"></i> Privado
+                        <i class="pi pi-lock"></i> Privado
                     </span>
                     {% endif %}
                     <span class="badge bg-info me-2">
-                        <i class="fas fa-code-branch"></i> v{{ documento.version }}
+                        <i class="pi pi-git-branch"></i> v{{ documento.version }}
                     </span>
                 </div>
             </div>
@@ -42,17 +44,17 @@
                 {% if documento.autor_id == current_user.id or current_user.has_permission('documentacion.edit_all') %}
                 <a href="{{ url_for('documentacion.editar_documento', id=documento.id) }}" 
                    class="btn btn-outline-primary">
-                    <i class="fas fa-edit"></i> Editar
+                    <i class="pi pi-pencil"></i> Editar
                 </a>
                 {% endif %}
                 {% if documento.versiones %}
                 <a href="{{ url_for('documentacion.versiones_documento', id=documento.id) }}" 
                    class="btn btn-outline-info">
-                    <i class="fas fa-history"></i> Historial
+                    <i class="pi pi-history"></i> Historial
                 </a>
                 {% endif %}
                 <button class="btn btn-outline-secondary" onclick="window.print()">
-                    <i class="fas fa-print"></i> Imprimir
+                    <i class="pi pi-print"></i> Imprimir
                 </button>
             </div>
         </div>
@@ -63,15 +65,15 @@
                 <div class="row">
                     <div class="col-md-6">
                         <small class="text-muted">
-                            <i class="fas fa-user"></i> <strong>Autor:</strong> {{ documento.autor.nombre_completo }}<br>
-                            <i class="fas fa-calendar-plus"></i> <strong>Creado:</strong> {{ documento.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}<br>
-                            <i class="fas fa-calendar-edit"></i> <strong>Actualizado:</strong> {{ documento.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') }}
+                            <i class="pi pi-user"></i> <strong>Autor:</strong> {{ documento.autor.nombre_completo }}<br>
+                            <i class="pi pi-calendar-plus"></i> <strong>Creado:</strong> {{ documento.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}<br>
+                            <i class="pi pi-calendar"></i> <strong>Actualizado:</strong> {{ documento.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') }}
                         </small>
                     </div>
                     <div class="col-md-6">
                         {% if documento.proyecto %}
                         <small class="text-muted">
-                            <i class="fas fa-project-diagram"></i> <strong>Proyecto:</strong> 
+                            <i class="pi pi-sitemap"></i> <strong>Proyecto:</strong> 
                             <a href="{{ url_for('proyecto.detalle', id=documento.proyecto.id) }}">{{ documento.proyecto.nombre }}</a>
                         </small><br>
                         {% endif %}
@@ -82,7 +84,7 @@
                         {% endif %}
                         {% if documento.documento_padre %}
                         <small class="text-muted">
-                            <i class="fas fa-level-up-alt"></i> <strong>Documento padre:</strong> 
+                            <i class="pi pi-arrow-up-right"></i> <strong>Documento padre:</strong> 
                             <a href="{{ url_for('documentacion.ver_documento', id=documento.documento_padre.id) }}">{{ documento.documento_padre.titulo }}</a>
                         </small>
                         {% endif %}
@@ -118,7 +120,7 @@
         {% if documento.subdocumentos %}
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-sitemap"></i> Subdocumentos</h5>
+                <h5 class="mb-0"><i class="pi pi-sitemap"></i> Subdocumentos</h5>
             </div>
             <div class="card-body">
                 <div class="list-group list-group-flush">
@@ -147,7 +149,7 @@
         <!-- Comentarios -->
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-comments"></i> Comentarios ({{ documento.comentarios|length }})</h5>
+                <h5 class="mb-0"><i class="pi pi-comments"></i> Comentarios ({{ documento.comentarios|length }})</h5>
             </div>
             <div class="card-body">
                 <!-- Formulario para nuevo comentario -->
@@ -158,7 +160,7 @@
                         {{ comentario_form.contenido(class="form-control") }}
                     </div>
                     <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-comment"></i> Agregar Comentario
+                        <i class="pi pi-comment"></i> Agregar Comentario
                     </button>
                 </form>
 
@@ -192,7 +194,7 @@
                 
                 {% if not documento.comentarios %}
                 <div class="text-center text-muted py-4">
-                    <i class="fas fa-comments fa-2x mb-2"></i>
+                    <i class="pi pi-comments fs-2 mb-2"></i>
                     <p>No hay comentarios aún. ¡Sé el primero en comentar!</p>
                 </div>
                 {% endif %}
@@ -204,7 +206,7 @@
         <!-- Índice del documento -->
         <div class="card sticky-top" style="top: 20px;">
             <div class="card-header">
-                <h6 class="mb-0"><i class="fas fa-list"></i> Índice</h6>
+                <h6 class="mb-0"><i class="pi pi-list"></i> Índice</h6>
             </div>
             <div class="card-body">
                 <div id="toc"></div>

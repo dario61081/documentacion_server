@@ -37,3 +37,5 @@ Werkzeug==2.3.7
 wrapt==1.17.2
 WTForms==3.0.1
 markdown==3.5.1
+gunicorn==21.2.0
+openpyxl==3.1.5

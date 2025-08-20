@@ -2,6 +2,25 @@
 
 {% block title %}{{ title }} - Sistema de Gestión de Proyectos{% endblock %}
 
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const textarea = document.querySelector('.markdown-editor');
+  const preview = document.getElementById('preview-observaciones');
+  if (!textarea || !preview) return;
+
+  function updatePreview() {
+    const text = textarea.value || '';
+    preview.innerHTML = text.trim() ? marked.parse(text) : '<p class="text-muted m-0">Escribe para ver la vista previa…</p>';
+  }
+
+  textarea.addEventListener('input', updatePreview);
+  updatePreview();
+});
+</script>
+{% endblock %}
+
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>{{ title }}</h1>
@@ -77,9 +96,14 @@
                     
                     <div class="mb-3">
                         {{ form.observaciones.label(class="form-label") }}
-                        {{ form.observaciones(class="form-control", rows="4") }}
+                        {{ form.observaciones(class="form-control markdown-editor", rows="6", placeholder="Puedes escribir en Markdown...") }}
+                        <div class="form-text">Soporta Markdown básico: **negrita**, *cursiva*, `código`, listas, enlaces, etc.</div>
+                        <div class="border rounded p-3 mt-2" style="min-height: 100px; background-color: #f8f9fa;">
+                            <h6 class="mb-2">Vista previa:</h6>
+                            <div id="preview-observaciones"><p class="text-muted m-0">Escribe para ver la vista previa…</p></div>
+                        </div>
                         {% if form.observaciones.errors %}
-                            <div class="text-danger">
+                            <div class="text-danger mt-2">
                                 {% for error in form.observaciones.errors %}
                                     <small>{{ error }}</small>
                                 {% endfor %}

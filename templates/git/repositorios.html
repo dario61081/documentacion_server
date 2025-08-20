@@ -7,13 +7,13 @@
     <h1>Repositorios Git</h1>
     <div>
         <a href="{{ url_for('git.issues') }}" class="btn btn-outline-info">
-            <i class="fas fa-bug"></i> Ver Issues
+            <i class="pi pi-bug"></i> Ver Issues
         </a>
         <a href="{{ url_for('git.git_stats') }}" class="btn btn-outline-secondary">
-            <i class="fas fa-chart-bar"></i> Estadísticas
+            <i class="pi pi-chart-bar"></i> Estadísticas
         </a>
         <a href="{{ url_for('git.nuevo_repositorio') }}" class="btn btn-primary">
-            <i class="fab fa-git-alt"></i> Conectar Repositorio
+            <i class="pi pi-git-branch"></i> Conectar Repositorio
         </a>
     </div>
 </div>
@@ -45,7 +45,7 @@
                 <label class="form-label">&nbsp;</label>
                 <div class="d-grid">
                     <button type="submit" class="btn btn-outline-primary">
-                        <i class="fas fa-filter"></i> Filtrar
+                        <i class="pi pi-filter"></i> Filtrar
                     </button>
                 </div>
             </div>
@@ -85,7 +85,7 @@
                                 </td>
                                 <td>
                                     <span class="badge bg-{{ 'dark' if repo.tipo == 'github' else 'success' }}">
-                                        <i class="fab fa-{{ repo.tipo }}"></i> {{ repo.tipo.title() }}
+                                        <i class="pi pi-{{ 'github' if repo.tipo == 'github' else 'git-branch' }}"></i> {{ repo.tipo.title() }}
                                     </span>
                                 </td>
                                 <td>
@@ -114,16 +114,16 @@
                                     <div class="btn-group" role="group">
                                         <a href="{{ url_for('git.detalle_repositorio', id=repo.id) }}" 
                                            class="btn btn-sm btn-outline-primary" title="Ver Detalle">
-                                            <i class="fas fa-eye"></i>
+                                            <i class="pi pi-eye"></i>
                                         </a>
                                         <form method="POST" action="{{ url_for('git.sync_repositorio', id=repo.id) }}" class="d-inline">
                                             <button type="submit" class="btn btn-sm btn-outline-success" title="Sincronizar">
-                                                <i class="fas fa-sync"></i>
+                                                <i class="pi pi-refresh"></i>
                                             </button>
                                         </form>
                                         <a href="{{ url_for('git.editar_repositorio', id=repo.id) }}" 
                                            class="btn btn-sm btn-outline-warning" title="Editar">
-                                            <i class="fas fa-edit"></i>
+                                            <i class="pi pi-pencil"></i>
                                         </a>
                                     </div>
                                 </td>
@@ -171,11 +171,11 @@
             {% endif %}
         {% else %}
             <div class="text-center py-4">
-                <i class="fab fa-git-alt fa-3x text-muted mb-3"></i>
+                <i class="pi pi-git-branch fs-1 text-muted mb-3"></i>
                 <h5>No hay repositorios Git configurados</h5>
                 <p class="text-muted">Conecta tu primer repositorio para sincronizar tareas como issues</p>
                 <a href="{{ url_for('git.nuevo_repositorio') }}" class="btn btn-primary">
-                    <i class="fab fa-git-alt"></i> Conectar Repositorio
+                    <i class="pi pi-git-branch"></i> Conectar Repositorio
                 </a>
             </div>
         {% endif %}

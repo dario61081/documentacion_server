@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Acciones Masivas - Repositorios Git</h1>
     <a href="{{ url_for('git.repositorios') }}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Volver a Repositorios
+        <i class="pi pi-arrow-left"></i> Volver a Repositorios
     </a>
 </div>
 
@@ -31,13 +31,13 @@
                     <label class="form-label">Filtros Rápidos</label>
                     <div class="btn-group d-block" role="group">
                         <button type="button" class="btn btn-outline-primary btn-sm" onclick="selectAll()">
-                            <i class="fas fa-check-square"></i> Seleccionar Todos
+                            <i class="pi pi-check-square"></i> Seleccionar Todos
                         </button>
                         <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectNone()">
-                            <i class="fas fa-square"></i> Deseleccionar Todos
+                            <i class="pi pi-times"></i> Deseleccionar Todos
                         </button>
                         <button type="button" class="btn btn-outline-info btn-sm" onclick="selectActive()">
-                            <i class="fas fa-toggle-on"></i> Solo Activos
+                            <i class="pi pi-toggle-on"></i> Solo Activos
                         </button>
                     </div>
                 </div>
@@ -67,7 +67,7 @@
                             </td>
                             <td>
                                 <div class="d-flex align-items-center">
-                                    <i class="fab fa-{{ 'github' if repo.tipo == 'github' else 'git-alt' }} me-2"></i>
+                                    <i class="pi pi-{{ 'github' if repo.tipo == 'github' else 'git-branch' }} me-2"></i>
                                     <div>
                                         <strong>{{ repo.nombre }}</strong><br>
                                         <small class="text-muted">{{ repo.propietario }}/{{ repo.repositorio }}</small>
@@ -87,11 +87,11 @@
                             <td>
                                 {% if repo.activo %}
                                     <span class="badge bg-success">
-                                        <i class="fas fa-check"></i> Activo
+                                        <i class="pi pi-check"></i> Activo
                                     </span>
                                 {% else %}
                                     <span class="badge bg-secondary">
-                                        <i class="fas fa-pause"></i> Inactivo
+                                        <i class="pi pi-pause"></i> Inactivo
                                     </span>
                                 {% endif %}
                             </td>
@@ -114,7 +114,7 @@
             <!-- Información de la acción seleccionada -->
             <div id="action-info" class="alert" style="display: none;">
                 <div id="sync-info" class="action-description" style="display: none;">
-                    <h6><i class="fas fa-sync"></i> Sincronizar Repositorios</h6>
+                    <h6><i class="pi pi-refresh"></i> Sincronizar Repositorios</h6>
                     <p>Esta acción sincronizará todos los issues de los repositorios seleccionados con sus respectivos servicios Git. Se crearán nuevos issues y se actualizarán los existentes.</p>
                     <ul>
                         <li>Obtiene todos los issues del repositorio remoto</li>
@@ -124,11 +124,11 @@
                     </ul>
                 </div>
                 <div id="activate-info" class="action-description" style="display: none;">
-                    <h6><i class="fas fa-toggle-on"></i> Activar Repositorios</h6>
+                    <h6><i class="pi pi-toggle-on"></i> Activar Repositorios</h6>
                     <p>Esta acción activará la sincronización automática para los repositorios seleccionados. Los repositorios activos se sincronizarán automáticamente según la configuración del sistema.</p>
                 </div>
                 <div id="deactivate-info" class="action-description" style="display: none;">
-                    <h6><i class="fas fa-toggle-off"></i> Desactivar Repositorios</h6>
+                    <h6><i class="pi pi-toggle-off"></i> Desactivar Repositorios</h6>
                     <p>Esta acción desactivará la sincronización automática para los repositorios seleccionados. Los repositorios inactivos no se sincronizarán automáticamente, pero podrán sincronizarse manualmente.</p>
                 </div>
             </div>
@@ -140,10 +140,10 @@
                 </div>
                 <div>
                     <button type="button" class="btn btn-secondary" onclick="window.location.href='{{ url_for('git.repositorios') }}'">
-                        <i class="fas fa-times"></i> Cancelar
+                        <i class="pi pi-times"></i> Cancelar
                     </button>
                     <button type="submit" class="btn btn-primary" id="execute-btn" disabled>
-                        <i class="fas fa-play"></i> Ejecutar Acción
+                        <i class="pi pi-play"></i> Ejecutar Acción
                     </button>
                 </div>
             </div>
@@ -162,7 +162,7 @@
             <div class="modal-body">
                 <p id="confirm-message"></p>
                 <div class="alert alert-warning">
-                    <i class="fas fa-exclamation-triangle"></i>
+                    <i class="pi pi-exclamation-triangle"></i>
                     <strong>Atención:</strong> Esta acción se aplicará a todos los repositorios seleccionados y puede tardar varios minutos en completarse.
                 </div>
             </div>
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function() {
         confirmModal.hide();
         
         // Mostrar indicador de carga
-        executeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ejecutando...';
+        executeBtn.innerHTML = '<i class="pi pi-spinner pi-spin"></i> Ejecutando...';
         executeBtn.disabled = true;
         
         // Enviar formulario

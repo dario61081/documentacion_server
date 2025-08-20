@@ -218,6 +218,10 @@ def cambiar_estado(id):
 def eliminar(id):
     """Eliminar factura"""
     factura = Factura.query.get_or_404(id)
+    # Solo permitir eliminar si la factura está en estado 'pendiente'
+    if factura.estado != 'pendiente':
+        flash('Solo se pueden eliminar facturas en estado Pendiente.', 'warning')
+        return redirect(url_for('facturacion.detalle', id=factura.id))
     
     # Desmarcar tareas como facturadas
     for item in factura.items:

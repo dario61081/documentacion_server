@@ -5,14 +5,23 @@ services:
     build: .
     ports:
       - "5500:5000"
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/').read(); print('ok')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
 #    environment:
 #      DATABASE_URL: postgresql://user:pass@db:5432/appdb
 #    depends_on:
 #      - db
     volumes:
-      - documentacion-server-data:/app
+      - documentacion-server-avatars:/app/static/avatars
+      - documentacion-server-instance:/app/instance
 
 
 
 volumes:
-  documentacion-server-data:
+  documentacion-server-avatars:
+  documentacion-server-instance:

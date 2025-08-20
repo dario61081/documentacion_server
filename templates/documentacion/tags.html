@@ -1,12 +1,14 @@
 {% extends "base.html" %}
 
+{% block icon_fonts %}{% endblock %}
+
 {% block title %}Tags - Documentación - {{ super() }}{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="fas fa-tags"></i> Tags de Documentación</h2>
+    <h2><i class="pi pi-tags"></i> Tags de Documentación</h2>
     <a href="{{ url_for('documentacion.nuevo_tag') }}" class="btn btn-primary">
-        <i class="fas fa-plus"></i> Nuevo Tag
+        <i class="pi pi-plus"></i> Nuevo Tag
     </a>
 </div>
 
@@ -27,19 +29,19 @@
                                 <small class="text-muted d-block">{{ tag.descripcion }}</small>
                                 {% endif %}
                                 <small class="text-muted">
-                                    <i class="fas fa-file-alt"></i> {{ tag.documentos|length }} documento{{ 's' if tag.documentos|length != 1 else '' }}
+                                    <i class="pi pi-file"></i> {{ tag.documentos|length }} documento{{ 's' if tag.documentos|length != 1 else '' }}
                                 </small>
                             </div>
                             <div class="btn-group btn-group-sm">
                                 <a href="{{ url_for('documentacion.index', tag=tag.nombre) }}" 
                                    class="btn btn-outline-primary" title="Ver documentos">
-                                    <i class="fas fa-eye"></i>
+                                    <i class="pi pi-eye"></i>
                                 </a>
                                 <button class="btn btn-outline-secondary" title="Editar">
-                                    <i class="fas fa-edit"></i>
+                                    <i class="pi pi-pencil"></i>
                                 </button>
                                 <button class="btn btn-outline-danger" title="Eliminar">
-                                    <i class="fas fa-trash"></i>
+                                    <i class="pi pi-trash"></i>
                                 </button>
                             </div>
                         </div>
@@ -48,11 +50,11 @@
                 </div>
                 {% else %}
                 <div class="text-center py-5">
-                    <i class="fas fa-tags fa-3x text-muted mb-3"></i>
+                    <i class="pi pi-tags fs-1 text-muted mb-3"></i>
                     <h4 class="text-muted">No hay tags creados</h4>
                     <p class="text-muted">Los tags ayudan a categorizar y encontrar documentos rápidamente.</p>
                     <a href="{{ url_for('documentacion.nuevo_tag') }}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Crear Primer Tag
+                        <i class="pi pi-plus"></i> Crear Primer Tag
                     </a>
                 </div>
                 {% endif %}
@@ -63,7 +65,7 @@
     <div class="col-md-4">
         <div class="card">
             <div class="card-header">
-                <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Estadísticas</h6>
+                <h6 class="mb-0"><i class="pi pi-chart-bar"></i> Estadísticas</h6>
             </div>
             <div class="card-body">
                 <div class="text-center">

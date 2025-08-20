@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from models import db, Tarea, Proyecto, GitIssue
+from sqlalchemy import text
 from forms.tarea_forms import TareaForm
 
 tarea_bp = Blueprint('tarea', __name__, url_prefix='/tareas')
@@ -49,6 +50,21 @@ def nueva():
         )
         db.session.add(tarea)
         db.session.commit()
+        # Asignar numero_ticket secuencial por proyecto para estados abiertos
+        if tarea.estado in ('pendiente', 'en_progreso'):
+            try:
+                # Obtener siguiente numero por proyecto (ignora NULLs)
+                next_num = db.session.execute(
+                    text("SELECT COALESCE(MAX(numero_ticket), 0) + 1 FROM tareas WHERE proyecto_id = :pid"),
+                    {"pid": tarea.proyecto_id}
+                ).scalar()
+                db.session.execute(
+                    text("UPDATE tareas SET numero_ticket = :num WHERE id = :tid AND (numero_ticket IS NULL OR numero_ticket = 0)"),
+                    {"num": next_num, "tid": tarea.id}
+                )
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
         flash('Tarea creada exitosamente.', 'success')
         return redirect(url_for('tarea.index'))
     return render_template('tarea/form.html', form=form, title='Nueva Tarea')
@@ -61,6 +77,10 @@ def detalle(id):
 @tarea_bp.route('/<int:id>/editar', methods=['GET', 'POST'])
 def editar(id):
     tarea = Tarea.query.get_or_404(id)
+    # Bloquear edicion de tareas facturadas
+    if getattr(tarea, 'facturada', False) or tarea.estado == 'facturada':
+        flash('Esta tarea está facturada y no se puede editar.', 'warning')
+        return redirect(url_for('tarea.detalle', id=tarea.id))
     form = TareaForm(obj=tarea)
     form.proyecto_id.choices = [(p.id, f"{p.empresa.nombre} - {p.nombre}") for p in Proyecto.query.all()]
     

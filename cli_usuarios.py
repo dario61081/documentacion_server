@@ -37,7 +37,7 @@ def crear_usuario(args):
     with app.app_context():
         from models import Usuario, Rol
         
-        print("🆕 Crear Nuevo Usuario")
+        print("Crear Nuevo Usuario")
         print("=" * 30)
         
         # Obtener datos del usuario
@@ -48,11 +48,11 @@ def crear_usuario(args):
         
         # Verificar que el usuario no exista
         if Usuario.query.filter_by(username=username).first():
-            print(f"❌ Error: El usuario '{username}' ya existe")
+            print(f"Error: El usuario '{username}' ya existe")
             return False
         
         if Usuario.query.filter_by(email=email).first():
-            print(f"❌ Error: El email '{email}' ya está registrado")
+            print(f"Error: El email '{email}' ya está registrado")
             return False
         
         # Obtener contraseña
@@ -62,7 +62,7 @@ def crear_usuario(args):
             password = getpass("Contraseña: ")
             password_confirm = getpass("Confirmar contraseña: ")
             if password != password_confirm:
-                print("❌ Error: Las contraseñas no coinciden")
+                print("Error: Las contraseñas no coinciden")
                 return False
         
         # Crear usuario
@@ -83,7 +83,7 @@ def crear_usuario(args):
                 if len(roles) != len(roles_nombres):
                     roles_encontrados = [r.nombre for r in roles]
                     roles_no_encontrados = [r for r in roles_nombres if r not in roles_encontrados]
-                    print(f"⚠️  Advertencia: Roles no encontrados: {roles_no_encontrados}")
+                    print(f"Advertencia: Roles no encontrados: {roles_no_encontrados}")
                 usuario.roles = roles
             else:
                 # Asignar rol de usuario por defecto
@@ -95,15 +95,15 @@ def crear_usuario(args):
             db.session.add(usuario)
             db.session.commit()
             
-            print(f"✅ Usuario '{username}' creado exitosamente")
-            print(f"📧 Email: {email}")
-            print(f"👤 Nombre: {nombre} {apellido}")
-            print(f"🔑 Roles: {[r.nombre for r in usuario.roles]}")
+            print(f"Usuario '{username}' creado exitosamente")
+            print(f"Email: {email}")
+            print(f"Nombre: {nombre} {apellido}")
+            print(f"Roles: {[r.nombre for r in usuario.roles]}")
             
             return True
             
         except Exception as e:
-            print(f"❌ Error creando usuario: {e}")
+            print(f"Error creando usuario: {e}")
             return False
 
 def listar_usuarios(args):
@@ -113,7 +113,7 @@ def listar_usuarios(args):
     with app.app_context():
         from models import Usuario
         
-        print("👥 Lista de Usuarios")
+        print("Lista de Usuarios")
         print("=" * 50)
         
         query = Usuario.query
@@ -154,21 +154,21 @@ def cambiar_estado_usuario(args, activar=True):
         
         usuario = Usuario.query.filter_by(username=args.username).first()
         if not usuario:
-            print(f"❌ Error: Usuario '{args.username}' no encontrado")
+            print(f"Error: Usuario '{args.username}' no encontrado")
             return False
         
         accion = "activar" if activar else "desactivar"
         
         if usuario.activo == activar:
             estado_actual = "activo" if activar else "inactivo"
-            print(f"ℹ️  El usuario '{args.username}' ya está {estado_actual}")
+            print(f"Info: El usuario '{args.username}' ya está {estado_actual}")
             return True
         
         usuario.activo = activar
         db.session.commit()
         
         estado_nuevo = "activado" if activar else "desactivado"
-        print(f"✅ Usuario '{args.username}' {estado_nuevo} exitosamente")
+        print(f"Usuario '{args.username}' {estado_nuevo} exitosamente")
         return True
 
 def reset_password(args):
@@ -189,13 +189,13 @@ def reset_password(args):
             nueva_password = getpass("Nueva contraseña: ")
             password_confirm = getpass("Confirmar contraseña: ")
             if nueva_password != password_confirm:
-                print("❌ Error: Las contraseñas no coinciden")
+                print("Error: Las contraseñas no coinciden")
                 return False
         
         usuario.set_password(nueva_password)
         db.session.commit()
         
-        print(f"✅ Contraseña de '{args.username}' reseteada exitosamente")
+        print(f"Contraseña de '{args.username}' reseteada exitosamente")
         return True
 
 def eliminar_usuario(args):
@@ -211,20 +211,20 @@ def eliminar_usuario(args):
             return False
         
         if usuario.username == 'admin':
-            print("❌ Error: No se puede eliminar el usuario administrador")
+            print("Error: No se puede eliminar el usuario administrador")
             return False
         
         if not args.force:
             confirmacion = input(f"¿Está seguro de eliminar el usuario '{args.username}'? (s/N): ")
             if confirmacion.lower() != 's':
-                print("Operación cancelada")
+                print("Operacion cancelada")
                 return False
         
         username = usuario.username
         db.session.delete(usuario)
         db.session.commit()
         
-        print(f"✅ Usuario '{username}' eliminado exitosamente")
+        print(f"Usuario '{username}' eliminado exitosamente")
         return True
 
 def gestionar_roles(args):
@@ -240,28 +240,28 @@ def gestionar_roles(args):
             return False
         
         if args.accion == 'listar':
-            print(f"🔑 Roles de '{args.username}':")
+            print(f"Roles de '{args.username}':")
             for rol in usuario.roles:
                 print(f"  - {rol.nombre}: {rol.descripcion}")
             return True
         
         elif args.accion == 'agregar':
             if not args.rol:
-                print("❌ Error: Debe especificar un rol con --rol")
+                print("Error: Debe especificar un rol con --rol")
                 return False
             
             rol = Rol.query.filter_by(nombre=args.rol).first()
             if not rol:
-                print(f"❌ Error: Rol '{args.rol}' no encontrado")
+                print(f"Error: Rol '{args.rol}' no encontrado")
                 return False
             
             if rol in usuario.roles:
-                print(f"ℹ️  El usuario '{args.username}' ya tiene el rol '{args.rol}'")
+                print(f"Info: El usuario '{args.username}' ya tiene el rol '{args.rol}'")
                 return True
             
             usuario.roles.append(rol)
             db.session.commit()
-            print(f"✅ Rol '{args.rol}' agregado a '{args.username}'")
+            print(f"Rol '{args.rol}' agregado a '{args.username}'")
             return True
         
         elif args.accion == 'quitar':
@@ -275,7 +275,7 @@ def gestionar_roles(args):
                 return False
             
             if rol not in usuario.roles:
-                print(f"ℹ️  El usuario '{args.username}' no tiene el rol '{args.rol}'")
+                print(f"Info: El usuario '{args.username}' no tiene el rol '{args.rol}'")
                 return True
             
             if args.rol == 'admin' and len([r for r in usuario.roles if r.nombre == 'admin']) == 1:
@@ -286,12 +286,12 @@ def gestionar_roles(args):
                     Usuario.id != usuario.id
                 ).count()
                 if otros_admins == 0:
-                    print("❌ Error: No se puede quitar el rol admin del último administrador")
+                    print("Error: No se puede quitar el rol admin del ultimo administrador")
                     return False
             
             usuario.roles.remove(rol)
             db.session.commit()
-            print(f"✅ Rol '{args.rol}' quitado de '{args.username}'")
+            print(f"Rol '{args.rol}' quitado de '{args.username}'")
             return True
 
 def listar_roles(args):
@@ -301,7 +301,7 @@ def listar_roles(args):
     with app.app_context():
         from models import Rol
         
-        print("🛡️  Roles Disponibles")
+        print("Roles Disponibles")
         print("=" * 40)
         
         roles = Rol.query.filter_by(activo=True).order_by(Rol.nombre).all()
@@ -320,6 +320,74 @@ def listar_roles(args):
             
             print(f"{rol.nombre:<15} {descripcion:<30} {usuarios_count:<8} {permisos_count}")
 
+def roles_bulk(args):
+    """Asignar o quitar un rol a múltiples usuarios"""
+    app = setup_app()
+    
+    with app.app_context():
+        from models import Usuario, Rol, db
+        
+        if not args.rol:
+            print("Error: Debe especificar un rol con --rol")
+            return False
+        if not args.usernames:
+            print("Error: Debe especificar usuarios con --usernames (separados por coma)")
+            return False
+        
+        rol = Rol.query.filter_by(nombre=args.rol).first()
+        if not rol:
+            print(f"Error: Rol '{args.rol}' no encontrado")
+            return False
+        
+        usernames = [u.strip() for u in args.usernames.split(',') if u.strip()]
+        usuarios = Usuario.query.filter(Usuario.username.in_(usernames)).all()
+        encontrados = {u.username: u for u in usuarios}
+        no_encontrados = [u for u in usernames if u not in encontrados]
+        
+        asignados, quitados, sin_cambio = [], [], []
+        
+        if args.accion == 'agregar':
+            for username in usernames:
+                user = encontrados.get(username)
+                if not user:
+                    continue
+                if rol in user.roles:
+                    sin_cambio.append(username)
+                else:
+                    user.roles.append(rol)
+                    asignados.append(username)
+            if asignados:
+                db.session.commit()
+            print(f"Agregados al rol '{rol.nombre}': {', '.join(asignados) if asignados else 'ninguno'}")
+            if sin_cambio:
+                print(f"Ya tenian el rol: {', '.join(sin_cambio)}")
+        elif args.accion == 'quitar':
+            # Salvaguarda: no dejar al sistema sin administradores
+            if rol.nombre == 'admin':
+                total_admins = Usuario.query.join(Usuario.roles).filter(Rol.nombre == 'admin').count()
+                candidatos_quitar = [u for u in usuarios if any(r.nombre == 'admin' for r in u.roles)]
+                if total_admins - len(candidatos_quitar) <= 0:
+                    print("Error: No se puede quitar 'admin' de todos los administradores (dejaria 0)")
+                    return False
+            for username in usernames:
+                user = encontrados.get(username)
+                if not user:
+                    continue
+                if rol in user.roles:
+                    user.roles.remove(rol)
+                    quitados.append(username)
+                else:
+                    sin_cambio.append(username)
+            if quitados:
+                db.session.commit()
+            print(f"Quitados del rol '{rol.nombre}': {', '.join(quitados) if quitados else 'ninguno'}")
+            if sin_cambio:
+                print(f"No tenian el rol: {', '.join(sin_cambio)}")
+        
+        if no_encontrados:
+            print(f"Usuarios no encontrados: {', '.join(no_encontrados)}")
+        return True
+
 def main():
     """Función principal del CLI"""
     parser = argparse.ArgumentParser(
@@ -334,6 +402,7 @@ Ejemplos de uso:
   python cli_usuarios.py reset-password --username juan
   python cli_usuarios.py roles --username juan --accion listar
   python cli_usuarios.py roles --username juan --accion agregar --rol manager
+  python cli_usuarios.py roles-bulk --accion agregar --rol manager --usernames "juan, maria"
         """
     )
     
@@ -378,7 +447,13 @@ Ejemplos de uso:
     parser_roles.add_argument('--rol', help='Nombre del rol (requerido para agregar/quitar)')
     
     # Comando listar-roles
-    parser_listar_roles = subparsers.add_parser('listar-roles', help='Listar todos los roles disponibles')
+    subparsers.add_parser('listar-roles', help='Listar todos los roles disponibles')
+    
+    # Comando roles-bulk
+    parser_roles_bulk = subparsers.add_parser('roles-bulk', help='Asignar o quitar un rol a múltiples usuarios')
+    parser_roles_bulk.add_argument('--accion', choices=['agregar', 'quitar'], required=True, help='Acción a realizar')
+    parser_roles_bulk.add_argument('--rol', required=True, help='Nombre del rol a asignar/quitar')
+    parser_roles_bulk.add_argument('--usernames', required=True, help='Lista de usuarios separados por coma')
     
     args = parser.parse_args()
     
@@ -403,14 +478,10 @@ Ejemplos de uso:
             gestionar_roles(args)
         elif args.comando == 'listar-roles':
             listar_roles(args)
-        else:
-            print(f"❌ Comando '{args.comando}' no reconocido")
-            parser.print_help()
-    
-    except KeyboardInterrupt:
-        print("\n\n⚠️  Operación cancelada por el usuario")
+        elif args.comando == 'roles-bulk':
+            roles_bulk(args)
     except Exception as e:
-        print(f"❌ Error inesperado: {e}")
+        print(f"Error inesperado: {e}")
         if '--debug' in sys.argv:
             import traceback
             traceback.print_exc()
